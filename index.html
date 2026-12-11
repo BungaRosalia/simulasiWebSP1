@@ -1,0 +1,2292 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SelfPrint — Nge-Print Mandiri 24 Jam, Anti Drama Deadline</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bree+Serif&family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              blue: '#0B4FE8',
+              blueDark: '#083EC0',
+              mint: '#22D3A5',
+              mintDark: '#17B38A',
+              bg: '#F4F7FB',
+              ink: '#0F172A',
+              muted: '#475569'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serifLogo: ['"Bree Serif"', 'serif'],
+            poppins: ['Poppins', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #F4F7FB;
+      color: #0F172A;
+      overflow-x: hidden;
+    }
+
+    /* Animated Gradient & Floating Blobs */
+    @keyframes gradientFlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translate(0px, 0px) scale(1); }
+      50% { transform: translate(18px, -16px) scale(1.06); }
+    }
+    @keyframes floatReverse {
+      0%, 100% { transform: translate(0px, 0px) scale(1); }
+      50% { transform: translate(-16px, 14px) scale(1.05); }
+    }
+    @keyframes pulsePrint {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(4px); }
+    }
+
+    .wave-bg {
+      background: linear-gradient(135deg, #0B4FE8, #0D6EFD, #1496B8, #0B4FE8);
+      background-size: 260% 260%;
+      animation: gradientFlow 10s ease infinite;
+    }
+    .hero-animated-bg {
+      background: radial-gradient(circle at 12% 20%, rgba(11, 79, 232, 0.08), transparent 42%),
+                  radial-gradient(circle at 88% 75%, rgba(34, 211, 165, 0.14), transparent 45%),
+                  #FFFFFF;
+    }
+    .blob-float-1 { animation: floatSlow 9s ease-in-out infinite; }
+    .blob-float-2 { animation: floatReverse 11s ease-in-out infinite; }
+    .animate-print { animation: pulsePrint 1.2s ease-in-out infinite; }
+
+    .kiosk-halftone {
+      background-image: radial-gradient(rgba(34, 211, 165, 0.38) 2px, transparent 2px);
+      background-size: 14px 14px;
+    }
+    .nav-link.active {
+      color: #0B4FE8;
+      font-weight: 700;
+      background-color: rgba(11, 79, 232, 0.09);
+    }
+    .step-badge {
+      background: linear-gradient(135deg, #0B4FE8, #22D3A5);
+    }
+
+    /* Interactive Button Micro-interactions */
+    .btn-interactive {
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+    .btn-interactive:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 22px -6px rgba(11, 79, 232, 0.28);
+    }
+    .btn-interactive:active {
+      transform: translateY(0px) scale(0.97);
+    }
+    .card-interactive {
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+    .card-interactive:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 28px -10px rgba(15, 23, 42, 0.12);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+
+  <!-- Top Promo Banner -->
+  <div class="wave-bg text-white text-xs sm:text-sm py-2 px-4 text-center font-medium border-b border-brand-mint/40">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-center gap-2">
+      <span class="inline-flex items-center gap-1.5 bg-brand-mint/20 text-brand-mint px-2.5 py-0.5 rounded-full font-semibold text-xs border border-brand-mint/40">
+        <span class="w-2 h-2 rounded-full bg-brand-mint animate-pulse"></span>
+        24 Jam Nonstop
+      </span>
+      <span>Nge-print A4 mulai <strong>Rp1.000/lembar</strong> di Politeknik Takumi — siapin dari kasur atau langsung gas ke kios!</span>
+      <button type="button" data-nav="print" class="underline font-bold text-brand-mint hover:text-white transition cursor-pointer">
+        Gas Cetak &rarr;
+      </button>
+    </div>
+  </div>
+
+  <!-- Kiosk Warning Banner (Shown when Admin confirms an issue / maintenance) -->
+  <div id="kioskWarningBanner" class="hidden bg-amber-500 text-slate-950 px-4 py-2.5 text-xs sm:text-sm font-semibold border-b border-amber-600/30">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0"></i>
+        <span id="kioskWarningBannerText">Peringatan Kios Politeknik Takumi: Sedang dalam pengecekan admin.</span>
+      </div>
+      <button type="button" data-nav="report" class="underline font-bold text-slate-950 hover:opacity-80 cursor-pointer">
+        Cek Info Kendala &rarr;
+      </button>
+    </div>
+  </div>
+
+  <!-- Kiosk Warning Pop-up Modal (Confirmed by Admin) -->
+  <div id="kioskWarningModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-2 border-amber-400 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+        </div>
+        <button type="button" id="closeWarningModalBtn" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 cursor-pointer" aria-label="Tutup peringatan">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-amber-600">Info Penting Kios</span>
+        <h2 class="text-xl font-extrabold text-slate-900 mt-1">Pemberitahuan Kios Politeknik Takumi</h2>
+        <p id="kioskWarningModalText" class="text-sm text-slate-600 mt-2 leading-relaxed">
+          Admin mengonfirmasi adanya kendala pada kios saat ini.
+        </p>
+      </div>
+      <div class="flex gap-2.5 pt-1">
+        <button type="button" id="ackWarningModalBtn" class="flex-1 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm btn-interactive cursor-pointer">
+          Oke, Mengerti
+        </button>
+        <a href="https://wa.me/628811227511?text=Halo%20Admin%20SelfPrint%2C%20mau%20tanya%20status%20kendala%20kios." target="_blank" rel="noopener noreferrer" class="py-2.5 px-4 rounded-xl bg-[#25D366] text-white font-bold text-sm flex items-center gap-1.5 btn-interactive">
+          <i data-lucide="message-circle" class="w-4 h-4"></i>
+          Chat WA
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header Navigation -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200/80 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <!-- SelfPrint Logo (Canva Exact Match) -->
+      <button type="button" data-nav="home" class="flex items-center text-left focus:outline-none group cursor-pointer" aria-label="Beranda SelfPrint">
+        <div class="inline-flex items-center gap-2.5 bg-[#0B4FE8] border-2 border-[#22D3A5] rounded-xl px-3 py-1.5 shadow-sm group-hover:shadow-md transition">
+          <svg width="28" height="28" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect x="11" y="4" width="18" height="7" rx="2" stroke="#22D3A5" stroke-width="2.4" />
+            <path d="M27 12.5H15.5C12.46 12.5 10 14.96 10 18C10 21.04 12.46 23.5 15.5 23.5H24.5C27.54 23.5 30 25.96 30 29C30 32.04 27.54 34.5 24.5 34.5H12" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" />
+            <rect x="9" y="28" width="22" height="8" rx="2" stroke="#22D3A5" stroke-width="2.2" fill="#0B4FE8" />
+            <line x1="14" y1="32" x2="26" y2="32" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" />
+          </svg>
+          <div class="leading-none">
+            <div class="font-serifLogo text-lg tracking-tight">
+              <span class="text-white">Self</span><span class="text-[#22D3A5]">Print</span>
+            </div>
+            <div class="font-poppins text-[8px] font-bold text-white/95 tracking-wide uppercase">
+              Self-Service Digital Printing
+            </div>
+          </div>
+        </div>
+      </button>
+
+      <!-- Desktop Nav -->
+      <nav class="hidden lg:flex items-center gap-1 text-sm font-medium text-slate-600" aria-label="Navigasi utama">
+        <button type="button" data-nav="home" class="nav-link active px-3 py-2 rounded-lg hover:text-brand-blue transition cursor-pointer">Beranda</button>
+        <button type="button" data-nav="print" class="nav-link px-3 py-2 rounded-lg hover:text-brand-blue transition cursor-pointer">Mulai Cetak</button>
+        <button type="button" data-nav="redeem" class="nav-link px-3 py-2 rounded-lg hover:text-brand-blue transition cursor-pointer">Kode Unik</button>
+        <button type="button" data-nav="locations" class="nav-link px-3 py-2 rounded-lg hover:text-brand-blue transition cursor-pointer">Lokasi</button>
+        <button type="button" data-nav="report" class="nav-link px-3 py-2 rounded-lg hover:text-brand-blue transition cursor-pointer">Lapor Kendala</button>
+        <button type="button" data-nav="faq" class="nav-link px-3 py-2 rounded-lg hover:text-brand-blue transition cursor-pointer">FAQ</button>
+      </nav>
+
+      <!-- Header Actions -->
+      <div class="flex items-center gap-2">
+        <button type="button" data-nav="admin" class="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-brand-blue px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-blue-50 transition cursor-pointer" title="Panel Admin">
+          <i data-lucide="shield" class="w-3.5 h-3.5"></i>
+          Admin
+        </button>
+        <button type="button" data-nav="print" class="hidden sm:inline-flex items-center gap-2 bg-brand-blue hover:bg-brand-blueDark text-white font-semibold text-sm px-4 py-2 rounded-xl btn-interactive cursor-pointer">
+          <i data-lucide="printer" class="w-4 h-4"></i>
+          Mulai Cetak
+        </button>
+        <button type="button" id="mobileMenuBtn" class="lg:hidden p-2 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer" aria-label="Buka menu">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Nav Drawer -->
+    <div id="mobileMenu" class="hidden lg:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-1">
+      <button type="button" data-nav="home" class="nav-link w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50 cursor-pointer">Beranda</button>
+      <button type="button" data-nav="print" class="nav-link w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50 cursor-pointer">Mulai Cetak</button>
+      <button type="button" data-nav="redeem" class="nav-link w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50 cursor-pointer">Kode Unik (Ambil di Kios)</button>
+      <button type="button" data-nav="locations" class="nav-link w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50 cursor-pointer">Lokasi Kios</button>
+      <button type="button" data-nav="report" class="nav-link w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50 cursor-pointer">Lapor Kendala</button>
+      <button type="button" data-nav="faq" class="nav-link w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50 cursor-pointer">FAQ</button>
+      <button type="button" data-nav="privacy" class="nav-link w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50 cursor-pointer">Kebijakan Privasi</button>
+      <button type="button" data-nav="admin" class="nav-link w-full text-left px-3 py-2.5 rounded-lg text-sm font-bold text-brand-blue bg-blue-50 cursor-pointer">Dashboard Admin (PIN)</button>
+    </div>
+  </header>
+
+  <!-- Toast Notification -->
+  <div id="toastBox" class="fixed top-20 right-4 z-50 hidden max-w-sm bg-slate-900 text-white text-sm px-4 py-3 rounded-xl shadow-lg border border-brand-mint/40 flex items-center gap-2.5">
+    <i data-lucide="info" class="w-4 h-4 text-brand-mint shrink-0"></i>
+    <span id="toastText"></span>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1">
+
+    <!-- ==================== VIEW: HOME (LANDING PAGE) ==================== -->
+    <section id="view-home" class="page-view">
+      <!-- Hero Section (Animated Background) -->
+      <div class="hero-animated-bg border-b border-slate-200/80 overflow-hidden relative">
+        <div class="pointer-events-none absolute -top-20 -left-20 w-72 h-72 rounded-full bg-brand-blue/10 blur-3xl blob-float-1"></div>
+        <div class="pointer-events-none absolute -bottom-24 right-0 w-80 h-80 rounded-full bg-brand-mint/20 blur-3xl blob-float-2"></div>
+
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 grid lg:grid-cols-12 gap-8 items-center relative z-10">
+          <div class="lg:col-span-7 space-y-6">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-brand-blue text-xs font-bold">
+              <i data-lucide="zap" class="w-3.5 h-3.5 text-brand-mintDark"></i>
+              Buka 24 Jam Nonstop • Politeknik Takumi (Kampus 1)
+            </div>
+            <h1 class="text-3xl sm:text-5xl font-extrabold text-slate-900 leading-tight tracking-tight">
+              Tugas Mepet Deadline? <span class="text-brand-blue">Nge-Print Sendiri</span> Aja, 24 Jam!
+            </h1>
+            <p class="text-base sm:text-lg text-slate-600 max-w-2xl leading-relaxed">
+              Anti drama flashdisk kena virus, anti antre di tempat fotokopi yang keburu tutup. Siapin file dari kasur buat dapet <strong>Kode Unik</strong>, atau langsung scan &amp; cetak di kios <strong>SelfPrint</strong>!
+            </p>
+
+            <!-- Quick Price Pills -->
+            <div class="flex flex-wrap gap-3">
+              <div class="flex items-center gap-2 bg-white border border-slate-200 rounded-xl px-4 py-2.5 shadow-sm">
+                <span class="w-2.5 h-2.5 rounded-full bg-slate-800"></span>
+                <span class="text-sm text-slate-600">Hitam Putih A4:</span>
+                <strong class="text-slate-900">Rp1.000<span class="text-xs font-normal text-slate-500">/lbr</span></strong>
+              </div>
+              <div class="flex items-center gap-2 bg-blue-50/80 border border-blue-200 rounded-xl px-4 py-2.5 shadow-sm">
+                <span class="w-2.5 h-2.5 rounded-full bg-brand-blue"></span>
+                <span class="text-sm text-slate-700">Berwarna A4:</span>
+                <strong class="text-brand-blue">Rp1.500<span class="text-xs font-normal text-slate-500">/lbr</span></strong>
+              </div>
+            </div>
+
+            <!-- Hero CTAs -->
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <button type="button" data-nav="print" class="inline-flex items-center justify-center gap-2 bg-brand-blue hover:bg-brand-blueDark text-white font-bold px-6 py-3.5 rounded-xl btn-interactive cursor-pointer">
+                <i data-lucide="upload-cloud" class="w-5 h-5"></i>
+                Gas Cetak Sekarang
+              </button>
+              <button type="button" data-nav="redeem" class="inline-flex items-center justify-center gap-2 bg-white hover:bg-emerald-50 text-slate-800 border-2 border-brand-mint font-bold px-6 py-3.5 rounded-xl btn-interactive cursor-pointer">
+                <i data-lucide="key-round" class="w-5 h-5 text-brand-mintDark"></i>
+                Punya Kode Unik?
+              </button>
+            </div>
+          </div>
+
+          <!-- Hero Right Card (Live Kiosk Status) -->
+          <div class="lg:col-span-5">
+            <div class="bg-white rounded-3xl border-2 border-slate-200 shadow-xl overflow-hidden card-interactive">
+              <div class="wave-bg p-5 text-white relative">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold uppercase tracking-wider bg-white/15 px-2.5 py-1 rounded-full">Kios SelfPrint #01</span>
+                  <span id="heroKioskBadge" class="inline-flex items-center gap-1.5 text-xs font-semibold bg-brand-mint text-slate-900 px-2.5 py-1 rounded-full">
+                    <span class="w-2 h-2 rounded-full bg-slate-900 animate-pulse"></span>
+                    Online 24 Jam
+                  </span>
+                </div>
+                <h2 class="text-xl font-bold mt-3">Politeknik Takumi</h2>
+                <p class="text-xs text-blue-100 mt-0.5">Kampus 1 — Dekat PT Minori, Cikarang Selatan</p>
+              </div>
+              <div class="p-5 space-y-4 bg-white">
+                <div class="grid grid-cols-2 gap-3 text-center">
+                  <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
+                    <div class="text-xs text-slate-500">Sisa Kertas A4</div>
+                    <div id="heroPaperReadout" class="text-base font-extrabold text-slate-900 mt-0.5">500 lbr</div>
+                  </div>
+                  <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200">
+                    <div class="text-xs text-slate-500">Pembayaran</div>
+                    <div class="text-base font-extrabold text-brand-blue mt-0.5">QRIS Instan</div>
+                  </div>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-brand-mint/50 flex items-start gap-3">
+                  <i data-lucide="shield-check" class="w-5 h-5 text-brand-mintDark shrink-0 mt-0.5"></i>
+                  <div class="text-xs text-slate-700 leading-relaxed">
+                    <strong>Privasi Aman:</strong> File cuma tercetak pakai kode unikmu dan otomatis ke-hapus setelah beres!
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <button type="button" data-nav="locations" class="py-2.5 text-xs font-semibold text-brand-blue hover:bg-blue-50 rounded-xl border border-blue-200 transition cursor-pointer">
+                    Lokasi Kios &rarr;
+                  </button>
+                  <button type="button" data-nav="report" class="py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 rounded-xl border border-slate-200 transition cursor-pointer">
+                    Lapor Kendala
+                  </button>
+                </div>
+              </div>
+              <div class="h-3 kiosk-halftone bg-brand-blue/10 border-t border-brand-mint/30"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Apa itu SelfPrint? -->
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+        <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-10 shadow-sm grid md:grid-cols-12 gap-8 items-center card-interactive">
+          <div class="md:col-span-5">
+            <span class="text-xs font-bold uppercase tracking-wider text-brand-blue">Kenalan Yuk</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">Apa sih SelfPrint itu?</h2>
+            <div class="w-16 h-1.5 rounded-full bg-brand-mint mt-3"></div>
+          </div>
+          <div class="md:col-span-7 text-slate-600 space-y-3 text-sm sm:text-base leading-relaxed">
+            <p>
+              <strong>SelfPrint</strong> itu mesin cetak mandiri (<em>self-service printing kiosk</em>) yang nyambung langsung ke web ini. Dibikin khusus buat anak kampus biar bisa nge-print tugas, makalah, atau revisian skripsi kapan aja—mau jam 2 pagi atau mepet masuk kelas!
+            </p>
+            <p>
+              Gak perlu lagi colok-colok flashdisk yang rawan virus atau nungguin abang fotokopian buka. Tinggal atur halaman dari HP, bayar pakai QRIS, terus ambil kertasnya di laci kios. Simpel banget, kan?
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cara Menggunakan (Dual Mode Tabs) -->
+      <div class="bg-white border-y border-slate-200/80 py-12 sm:py-16">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+          <div class="text-center max-w-2xl mx-auto">
+            <span class="text-xs font-bold uppercase tracking-wider text-brand-blue">Sat-Set Anti Ribet</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Cara Pakai SelfPrint</h2>
+            <p class="text-sm sm:text-base text-slate-600 mt-2">Bebas pilih gaya kamu: siapin dulu dari rumah pakai Kode Unik, atau langsung gas di depan kios.</p>
+
+            <div class="inline-flex p-1.5 bg-slate-100 rounded-2xl mt-6 border border-slate-200">
+              <button type="button" id="tabFlowHome" class="px-4 py-2 rounded-xl text-sm font-bold bg-brand-blue text-white shadow-sm transition cursor-pointer">
+                Atur dari Rumah (Kode Unik)
+              </button>
+              <button type="button" id="tabFlowKiosk" class="px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                Langsung di Kios
+              </button>
+            </div>
+          </div>
+
+          <div id="flowHomeSteps" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 mt-8">
+            <div class="p-5 rounded-2xl bg-brand-bg border border-slate-200 card-interactive">
+              <div class="w-9 h-9 rounded-xl step-badge text-white font-bold flex items-center justify-center mb-3">1</div>
+              <h3 class="font-bold text-slate-900">Upload &amp; Atur File</h3>
+              <p class="text-sm text-slate-600 mt-1">Unggah PDF, Word, PPT, atau gambar dari HP/laptop, lalu pilih warna &amp; halaman.</p>
+            </div>
+            <div class="p-5 rounded-2xl bg-brand-bg border border-slate-200 card-interactive">
+              <div class="w-9 h-9 rounded-xl step-badge text-white font-bold flex items-center justify-center mb-3">2</div>
+              <h3 class="font-bold text-slate-900">Simpan Kode Unik</h3>
+              <p class="text-sm text-slate-600 mt-1">Kamu langsung dapat Kode Unik tanpa perlu bayar dulu. Santai, gak buru-buru!</p>
+            </div>
+            <div class="p-5 rounded-2xl bg-brand-bg border border-slate-200 card-interactive">
+              <div class="w-9 h-9 rounded-xl step-badge text-white font-bold flex items-center justify-center mb-3">3</div>
+              <h3 class="font-bold text-slate-900">Scan &amp; Bayar di Kios</h3>
+              <p class="text-sm text-slate-600 mt-1">Sampai di kampus, buka menu Kode Unik, masukin kodemu, terus bayar QRIS.</p>
+            </div>
+            <div class="p-5 rounded-2xl bg-brand-bg border border-slate-200 card-interactive">
+              <div class="w-9 h-9 rounded-xl step-badge text-white font-bold flex items-center justify-center mb-3">4</div>
+              <h3 class="font-bold text-slate-900">Ambil Hasil Cetak</h3>
+              <p class="text-sm text-slate-600 mt-1">Mesin langsung nge-print rapi. Tinggal ambil dokumenmu di laci kios!</p>
+            </div>
+          </div>
+
+          <div id="flowKioskSteps" class="hidden grid sm:grid-cols-2 lg:grid-cols-4 gap-5 mt-8">
+            <div class="p-5 rounded-2xl bg-brand-bg border border-slate-200 card-interactive">
+              <div class="w-9 h-9 rounded-xl step-badge text-white font-bold flex items-center justify-center mb-3">1</div>
+              <h3 class="font-bold text-slate-900">Scan QR di Kios</h3>
+              <p class="text-sm text-slate-600 mt-1">Scan QR yang nempel di bodi kios SelfPrint atau buka webnya dari HP-mu.</p>
+            </div>
+            <div class="p-5 rounded-2xl bg-brand-bg border border-slate-200 card-interactive">
+              <div class="w-9 h-9 rounded-xl step-badge text-white font-bold flex items-center justify-center mb-3">2</div>
+              <h3 class="font-bold text-slate-900">Upload &amp; Pilih Mode</h3>
+              <p class="text-sm text-slate-600 mt-1">Upload dokumen, pilih Hitam Putih atau Berwarna, atur halaman &amp; rangkap.</p>
+            </div>
+            <div class="p-5 rounded-2xl bg-brand-bg border border-slate-200 card-interactive">
+              <div class="w-9 h-9 rounded-xl step-badge text-white font-bold flex items-center justify-center mb-3">3</div>
+              <h3 class="font-bold text-slate-900">Bayar QRIS Instan</h3>
+              <p class="text-sm text-slate-600 mt-1">Scan QR DANA pakai e-wallet atau m-banking favoritmu sesuai nominal.</p>
+            </div>
+            <div class="p-5 rounded-2xl bg-brand-bg border border-slate-200 card-interactive">
+              <div class="w-9 h-9 rounded-xl step-badge text-white font-bold flex items-center justify-center mb-3">4</div>
+              <h3 class="font-bold text-slate-900">Langsung Tercetak!</h3>
+              <p class="text-sm text-slate-600 mt-1">Klik lanjut pencetakan, dokumen langsung keluar rapi di laci pengambilan.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Daftar Harga -->
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+        <div class="text-center max-w-xl mx-auto mb-8">
+          <span class="text-xs font-bold uppercase tracking-wider text-brand-blue">Harga Ramah Kantong Mahasiswa</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Daftar Harga Cetak</h2>
+          <p class="text-sm text-slate-600 mt-2">Tarif jelas per lembar kertas <strong>A4</strong>, gak ada biaya admin tersembunyi.</p>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-6 max-w-3xl mx-auto">
+          <div class="bg-white rounded-3xl border-2 border-slate-200 p-7 shadow-sm hover:border-brand-blue card-interactive flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-bold">HITAM PUTIH</span>
+                <i data-lucide="file-text" class="w-6 h-6 text-slate-500"></i>
+              </div>
+              <div class="mt-5 flex items-baseline gap-1">
+                <span class="text-4xl font-extrabold text-slate-900">Rp1.000</span>
+                <span class="text-sm text-slate-500">/ lembar A4</span>
+              </div>
+              <ul class="mt-5 space-y-2.5 text-sm text-slate-600">
+                <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-brand-mintDark"></i> Pas buat tugas harian, makalah &amp; teks</li>
+                <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-brand-mintDark"></i> Bebas pilih halaman tertentu / custom</li>
+                <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-brand-mintDark"></i> Kertas A4 HVS 80 gsm tajam &amp; bersih</li>
+              </ul>
+            </div>
+            <button type="button" data-nav="print" data-preset-color="bw" class="mt-6 w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm btn-interactive cursor-pointer">
+              Pilih Hitam Putih
+            </button>
+          </div>
+
+          <div class="bg-white rounded-3xl border-2 border-brand-blue p-7 shadow-md relative card-interactive flex flex-col justify-between">
+            <span class="absolute -top-3 right-6 bg-brand-mint text-slate-900 text-xs font-extrabold px-3 py-1 rounded-full shadow-sm">PALING HEMAT</span>
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="px-3 py-1 rounded-full bg-blue-50 text-brand-blue text-xs font-bold">BERWARNA</span>
+                <i data-lucide="palette" class="w-6 h-6 text-brand-blue"></i>
+              </div>
+              <div class="mt-5 flex items-baseline gap-1">
+                <span class="text-4xl font-extrabold text-brand-blue">Rp1.500</span>
+                <span class="text-sm text-slate-500">/ lembar A4</span>
+              </div>
+              <ul class="mt-5 space-y-2.5 text-sm text-slate-600">
+                <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-brand-mintDark"></i> Mantap buat laporan, grafik, PPT &amp; foto</li>
+                <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-brand-mintDark"></i> Support PDF, Word, PPT, JPG &amp; PNG</li>
+                <li class="flex items-center gap-2"><i data-lucide="check" class="w-4 h-4 text-brand-mintDark"></i> Jauh lebih hemat dari tempat print biasa</li>
+              </ul>
+            </div>
+            <button type="button" data-nav="print" data-preset-color="color" class="mt-6 w-full py-3 rounded-xl bg-brand-blue hover:bg-brand-blueDark text-white font-bold text-sm btn-interactive cursor-pointer">
+              Pilih Berwarna
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom CTA -->
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 pb-14">
+        <div class="wave-bg rounded-3xl p-8 sm:p-12 text-white text-center relative overflow-hidden shadow-lg">
+          <div class="relative z-10 max-w-2xl mx-auto space-y-4">
+            <h2 class="text-2xl sm:text-3xl font-extrabold">Jangan Tunggu Melewati Deadline!</h2>
+            <p class="text-blue-100 text-sm sm:text-base">Siapin dokumenmu sekarang dari HP atau langsung nge-print di kios SelfPrint Politeknik Takumi 24 jam nonstop.</p>
+            <div class="pt-2">
+              <button type="button" data-nav="print" class="inline-flex items-center gap-2 bg-brand-mint hover:bg-brand-mintDark text-slate-900 font-extrabold px-7 py-3.5 rounded-xl btn-interactive cursor-pointer">
+                <i data-lucide="printer" class="w-5 h-5"></i>
+                Mulai Cetak Sekarang
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: MULAI CETAK ==================== -->
+    <section id="view-print" class="page-view hidden max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+      <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Mulai Cetak Dokumen</h1>
+          <p class="text-sm text-slate-600 mt-1">Upload file-mu, atur halaman sesuai kebutuhan, lalu pilih mode dari rumah atau langsung di kios.</p>
+        </div>
+        <button type="button" id="resetPrintBtn" class="text-xs font-semibold text-slate-600 hover:text-brand-blue px-3 py-2 rounded-lg border border-slate-200 bg-white btn-interactive cursor-pointer">
+          Reset Pengaturan
+        </button>
+      </div>
+
+      <!-- Mode Selector -->
+      <div class="grid sm:grid-cols-2 gap-4 mb-6">
+        <button type="button" id="modeRemoteBtn" class="text-left p-4 rounded-2xl border-2 border-brand-blue bg-blue-50/60 transition cursor-pointer">
+          <div class="flex items-center justify-between">
+            <span class="inline-flex items-center gap-2 font-bold text-slate-900">
+              <i data-lucide="home" class="w-4 h-4 text-brand-blue"></i>
+              Atur dari Rumah (Pakai Kode Unik)
+            </span>
+            <span id="badgeRemote" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-brand-blue text-white">Dipilih</span>
+          </div>
+          <p class="text-xs text-slate-600 mt-1.5">Dapat Kode Unik dulu tanpa bayar. Bayar QRIS &amp; cetak nanti pas sudah di kios.</p>
+        </button>
+
+        <button type="button" id="modeKioskBtn" class="text-left p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-slate-300 transition cursor-pointer">
+          <div class="flex items-center justify-between">
+            <span class="inline-flex items-center gap-2 font-bold text-slate-900">
+              <i data-lucide="monitor-smartphone" class="w-4 h-4 text-brand-mintDark"></i>
+              Langsung di Kios (Bayar &amp; Cetak)
+            </span>
+            <span id="badgeKiosk" class="hidden text-xs font-bold px-2.5 py-0.5 rounded-full bg-brand-mint text-slate-900">Dipilih</span>
+          </div>
+          <p class="text-xs text-slate-600 mt-1.5">Sudah di depan kios? Langsung bayar QRIS sesuai nominal dan cetak otomatis.</p>
+        </button>
+      </div>
+
+      <!-- Main Configurator vs Checkout Panels -->
+      <div id="printConfigPanel" class="grid lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-7 space-y-5">
+          <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-brand-blue text-white text-xs flex items-center justify-center">1</span>
+                Unggah Dokumen
+              </h2>
+              <button type="button" id="loadSampleBtn" class="text-xs font-bold text-brand-blue hover:underline cursor-pointer">
+                Coba Dokumen Contoh (5 Hal)
+              </button>
+            </div>
+
+            <label for="fileInput" id="dropZone" class="block border-2 border-dashed border-slate-300 hover:border-brand-blue rounded-2xl p-6 text-center bg-slate-50/70 hover:bg-blue-50/40 transition cursor-pointer">
+              <input type="file" id="fileInput" class="hidden" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.ppt,.pptx" />
+              <div class="w-12 h-12 rounded-2xl bg-blue-100 text-brand-blue flex items-center justify-center mx-auto mb-3">
+                <i data-lucide="file-up" class="w-6 h-6"></i>
+              </div>
+              <p class="text-sm font-bold text-slate-800">Klik atau seret file kamu ke sini</p>
+              <p class="text-xs text-slate-500 mt-1">Support: <strong>PDF, JPG, PNG, Word (DOC/DOCX), PPT (PPT/PPTX)</strong></p>
+              <p class="text-[11px] text-amber-700 mt-1.5 font-medium">Format Excel (.xls/.xlsx/.csv) belum didukung biar hasil cetak tetap rapi.</p>
+            </label>
+
+            <div id="fileErrorBox" class="hidden mt-3 p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 font-medium flex items-center gap-2">
+              <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+              <span id="fileErrorText"></span>
+            </div>
+
+            <div id="filePreviewBox" class="hidden mt-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-10 h-10 rounded-xl bg-brand-blue text-white flex items-center justify-center shrink-0">
+                    <i data-lucide="file-check" class="w-5 h-5"></i>
+                  </div>
+                  <div class="min-w-0">
+                    <div id="fileNameDisplay" class="text-sm font-bold text-slate-900 truncate">dokumen.pdf</div>
+                    <div id="fileMetaDisplay" class="text-xs text-slate-500">PDF • 5 Halaman</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <label for="totalPagesInput" class="text-xs text-slate-600 font-medium">Total Hal:</label>
+                  <input type="number" id="totalPagesInput" min="1" max="500" value="1" class="w-16 px-2 py-1 text-sm font-bold border border-slate-300 rounded-lg text-center focus:outline-none focus:border-brand-blue" />
+                </div>
+              </div>
+
+              <div id="officeNote" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800">
+                Untuk file <strong>Word / PowerPoint</strong>, pastiin angka <strong>Total Hal</strong> di atas sesuai jumlah halaman asli dokumenmu ya.
+              </div>
+
+              <div id="visualPreviewContainer" class="rounded-2xl border border-slate-200 bg-slate-100 overflow-hidden min-h-[260px] flex items-center justify-center">
+                <p class="text-xs text-slate-500">Pratinjau dokumen akan muncul di sini.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 space-y-5">
+          <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
+            <h2 class="font-bold text-slate-900 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-brand-blue text-white text-xs flex items-center justify-center">2</span>
+              Pengaturan Cetak
+            </h2>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Ukuran Kertas</label>
+              <div class="px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between text-sm">
+                <span class="font-bold text-slate-900">A4 (210 &times; 297 mm)</span>
+                <span class="text-xs text-brand-mintDark font-semibold bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">Standar Kios</span>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Mode Warna</label>
+              <div class="grid grid-cols-2 gap-3">
+                <button type="button" id="optBwBtn" class="p-3 rounded-xl border-2 border-brand-blue bg-blue-50/70 text-left transition cursor-pointer">
+                  <div class="text-sm font-bold text-slate-900">Hitam Putih</div>
+                  <div class="text-xs text-brand-blue font-semibold mt-0.5">Rp1.000 / lembar</div>
+                </button>
+                <button type="button" id="optColorBtn" class="p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-slate-300 text-left transition cursor-pointer">
+                  <div class="text-sm font-bold text-slate-900">Berwarna</div>
+                  <div class="text-xs text-slate-600 font-semibold mt-0.5">Rp1.500 / lembar</div>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label for="pageModeSelect" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Pilih Halaman</label>
+              <select id="pageModeSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-800 focus:outline-none focus:border-brand-blue">
+                <option value="all">Semua Halaman</option>
+                <option value="first">Halaman Pertama Saja (Hal. 1)</option>
+                <option value="last">Halaman Terakhir Saja</option>
+                <option value="range">Rentang Halaman (Dari – Sampai)</option>
+                <option value="custom">Custom Halaman Tertentu (mis. 1, 3, 5-7)</option>
+              </select>
+
+              <div id="rangePageInputs" class="hidden grid grid-cols-2 gap-3 mt-3">
+                <div>
+                  <label for="rangeFromInput" class="block text-[11px] font-semibold text-slate-600 mb-1">Dari Halaman</label>
+                  <input type="number" id="rangeFromInput" min="1" value="1" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-brand-blue" />
+                </div>
+                <div>
+                  <label for="rangeToInput" class="block text-[11px] font-semibold text-slate-600 mb-1">Sampai Halaman</label>
+                  <input type="number" id="rangeToInput" min="1" value="1" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-brand-blue" />
+                </div>
+              </div>
+
+              <div id="customPageInputWrap" class="hidden mt-3">
+                <label for="customPageInput" class="block text-[11px] font-semibold text-slate-600 mb-1">Masukkan nomor halaman (pisahkan koma atau tanda hubung)</label>
+                <input type="text" id="customPageInput" placeholder="Contoh: 1, 3, 5-7" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-brand-blue" />
+              </div>
+
+              <div id="selectedPagesSummary" class="mt-2 text-xs text-slate-600">
+                Halaman dicetak: <strong class="text-slate-900">Belum ada dokumen</strong>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Rangkap (Copy)</label>
+                <div class="flex items-center border border-slate-300 rounded-xl overflow-hidden bg-white">
+                  <button type="button" id="copiesMinusBtn" class="px-3 py-2 text-slate-700 hover:bg-slate-100 font-bold cursor-pointer">-</button>
+                  <input type="number" id="copiesInput" min="1" max="50" value="1" class="w-full text-center text-sm font-bold text-slate-900 focus:outline-none" />
+                  <button type="button" id="copiesPlusBtn" class="px-3 py-2 text-slate-700 hover:bg-slate-100 font-bold cursor-pointer">+</button>
+                </div>
+              </div>
+              <div>
+                <label for="orientationSelect" class="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">Orientasi</label>
+                <select id="orientationSelect" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-800 focus:outline-none focus:border-brand-blue">
+                  <option value="portrait">Portrait (Tegak)</option>
+                  <option value="landscape">Landscape</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-slate-900 text-white space-y-2">
+              <div class="flex justify-between text-xs text-slate-300">
+                <span>Total Lembar Cetak</span>
+                <span id="summarySheetsText">0 lembar</span>
+              </div>
+              <div class="flex justify-between text-xs text-slate-300">
+                <span>Tarif Satuan</span>
+                <span id="summaryUnitPriceText">Rp1.000 / lbr</span>
+              </div>
+              <div class="border-t border-slate-700 pt-2 flex items-center justify-between">
+                <span class="text-sm font-semibold">Total Biaya</span>
+                <span id="summaryTotalText" class="text-2xl font-extrabold text-brand-mint">Rp0</span>
+              </div>
+            </div>
+
+            <button type="button" id="proceedOrderBtn" class="w-full py-3.5 rounded-xl bg-brand-blue hover:bg-brand-blueDark text-white font-bold text-sm btn-interactive flex items-center justify-center gap-2 cursor-pointer">
+              <i data-lucide="arrow-right-circle" class="w-5 h-5"></i>
+              <span id="proceedBtnLabel">Buat Kode Unik (Bayar di Kios)</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel: Kode Unik Generated (Mode Dari Rumah) -->
+      <div id="remoteSuccessPanel" class="hidden max-w-xl mx-auto bg-white rounded-3xl border-2 border-brand-mint p-6 sm:p-8 shadow-lg text-center space-y-5">
+        <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-brand-mintDark flex items-center justify-center mx-auto">
+          <i data-lucide="key-round" class="w-7 h-7"></i>
+        </div>
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-brand-mintDark">Siap Dicetak di Kios</span>
+          <h2 class="text-2xl font-extrabold text-slate-900 mt-1">Kode Unik Kamu Berhasil Dibuat!</h2>
+          <p class="text-sm text-slate-600 mt-1">Simpan kode ini ya. Bayar QRIS-nya nanti pas kamu udah di depan kios SelfPrint.</p>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-slate-50 border-2 border-dashed border-brand-blue">
+          <div class="text-xs text-slate-500 uppercase font-semibold">Kode Unik Booking</div>
+          <div id="generatedCodeText" class="text-4xl font-extrabold tracking-widest text-brand-blue mt-1 select-all">SP-0000</div>
+          <button type="button" id="copyCodeBtn" class="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 bg-white border border-slate-300 px-4 py-2 rounded-xl hover:bg-slate-100 btn-interactive cursor-pointer">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+            <span id="copyCodeLabel">Salin Kode</span>
+          </button>
+        </div>
+
+        <div id="remoteOrderSummary" class="text-left text-xs bg-blue-50/70 border border-blue-200 rounded-2xl p-4 space-y-1.5 text-slate-700"></div>
+
+        <div class="flex flex-col sm:flex-row gap-3 pt-2">
+          <button type="button" id="simulateAtKioskBtn" class="flex-1 py-3 rounded-xl bg-brand-blue hover:bg-brand-blueDark text-white font-bold text-sm btn-interactive cursor-pointer">
+            Simulasi di Kios: Bayar &amp; Cetak Sekarang
+          </button>
+          <button type="button" id="backFromRemoteBtn" class="py-3 px-4 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50 cursor-pointer">
+            Buat Pesanan Baru
+          </button>
+        </div>
+      </div>
+
+      <!-- Panel: Pembayaran QRIS DANA -->
+      <div id="paymentPanel" class="hidden max-w-xl mx-auto bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-lg space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-brand-blue">Pembayaran QRIS</span>
+            <h2 class="text-xl font-extrabold text-slate-900">Scan QR DANA untuk Membayar</h2>
+          </div>
+          <button type="button" id="cancelPaymentBtn" class="text-xs font-semibold text-slate-500 hover:text-slate-800 cursor-pointer">
+            &larr; Kembali
+          </button>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-blue-50 border border-blue-200 flex items-center justify-between">
+          <div>
+            <div class="text-xs text-slate-600">Total Tagihan</div>
+            <div id="payTotalAmount" class="text-2xl font-extrabold text-brand-blue">Rp0</div>
+          </div>
+          <div id="payOrderMeta" class="text-right text-xs text-slate-600"></div>
+        </div>
+
+        <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-5 text-center space-y-3">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-slate-200 text-xs font-bold text-slate-800">
+            <span class="w-2 h-2 rounded-full bg-[#118EEA]"></span>
+            QR DANA • BUNGA ROSALIA (0881***7511)
+          </div>
+          <div class="max-w-[260px] mx-auto bg-white p-3 rounded-2xl shadow-sm border border-slate-200">
+            <img src="data:image/png;base64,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" alt="QRIS DANA SelfPrint" class="w-full h-auto rounded-lg" />
+          </div>
+          <p class="text-xs text-slate-500 max-w-sm mx-auto">
+            Buka aplikasi <strong>DANA</strong> (atau GoPay, OVO, ShopeePay, m-banking QRIS), scan QR di atas, lalu bayar sesuai nominal.
+          </p>
+        </div>
+
+        <div class="space-y-2.5">
+          <button type="button" id="continuePrintBtn" class="w-full py-3.5 rounded-xl bg-brand-mint hover:bg-brand-mintDark text-slate-900 font-extrabold text-sm btn-interactive flex items-center justify-center gap-2 cursor-pointer">
+            <i data-lucide="printer" class="w-5 h-5"></i>
+            Lanjut Pencetakan
+          </button>
+          <p class="text-[11px] text-center text-slate-500">
+            Klik <strong>Lanjut Pencetakan</strong> setelah bayar QRIS untuk mulai nge-print dan mencatat transaksi.
+          </p>
+        </div>
+      </div>
+
+      <!-- Panel: Printing Progress & Done -->
+      <div id="printingStatusPanel" class="hidden max-w-xl mx-auto bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-lg text-center space-y-5">
+        <div id="printingActiveState" class="space-y-4">
+          <div class="w-16 h-16 rounded-2xl bg-blue-100 text-brand-blue flex items-center justify-center mx-auto animate-print">
+            <i data-lucide="printer" class="w-8 h-8"></i>
+          </div>
+          <h2 class="text-xl font-extrabold text-slate-900">Lagi Nge-Print Dokumenmu...</h2>
+          <p class="text-sm text-slate-600">Tunggu bentar ya, mesin kios lagi memproses kertas A4 kamu.</p>
+          <div class="w-full bg-slate-200 rounded-full h-3 overflow-hidden">
+            <div id="printProgressBar" class="bg-brand-blue h-3 rounded-full transition-all duration-300" style="width: 15%"></div>
+          </div>
+          <div id="printProgressLabel" class="text-xs font-semibold text-brand-blue">Mengirim dokumen ke printer...</div>
+        </div>
+
+        <div id="printingDoneState" class="hidden space-y-4">
+          <div class="w-16 h-16 rounded-2xl bg-emerald-100 text-brand-mintDark flex items-center justify-center mx-auto">
+            <i data-lucide="check-circle-2" class="w-9 h-9"></i>
+          </div>
+          <h2 class="text-2xl font-extrabold text-slate-900">Yeay, Cetak Selesai!</h2>
+          <p class="text-sm text-slate-600">Langsung ambil hasil cetakanmu di laci keluaran kertas kios SelfPrint.</p>
+          <div id="receiptBox" class="text-left text-xs bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-1.5 text-slate-700"></div>
+          <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 flex items-center justify-center gap-2">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+            File kamu udah otomatis ke-hapus dari sistem demi privasi.
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <button type="button" id="printAnotherBtn" class="flex-1 py-3 rounded-xl bg-brand-blue hover:bg-brand-blueDark text-white font-bold text-sm btn-interactive cursor-pointer">
+              Cetak Dokumen Lain
+            </button>
+            <button type="button" data-nav="report" class="py-3 px-4 rounded-xl border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50 cursor-pointer">
+              Ada Kendala? Lapor
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: KODE UNIK (REDEEM) ==================== -->
+    <section id="view-redeem" class="page-view hidden max-w-3xl mx-auto px-4 sm:px-6 py-10 space-y-6">
+      <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-5">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-brand-blue">Ambil Pesanan di Kios</span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Masukkan Kode Unik</h1>
+          <p class="text-sm text-slate-600 mt-1">Udah upload dari rumah? Masukin Kode Unik kamu buat lanjut bayar QRIS dan cetak.</p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3">
+          <input type="text" id="redeemInput" placeholder="Contoh: SP-4829" class="flex-1 px-4 py-3 rounded-xl border-2 border-slate-300 text-base font-bold uppercase tracking-wider focus:outline-none focus:border-brand-blue" />
+          <button type="button" id="redeemLookupBtn" class="px-6 py-3 rounded-xl bg-brand-blue hover:bg-brand-blueDark text-white font-bold text-sm btn-interactive cursor-pointer">
+            Cek Kode Unik
+          </button>
+        </div>
+
+        <div id="redeemErrorBox" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 font-medium"></div>
+
+        <div id="redeemResultBox" class="hidden p-5 rounded-2xl bg-blue-50/70 border border-blue-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-brand-blue uppercase">Dokumen Ketemu!</span>
+            <span id="redeemFoundCode" class="text-sm font-extrabold text-slate-900"></span>
+          </div>
+          <div id="redeemFoundDetails" class="text-sm text-slate-700 space-y-1"></div>
+          <button type="button" id="redeemPayNowBtn" class="w-full py-3 rounded-xl bg-brand-blue hover:bg-brand-blueDark text-white font-bold text-sm btn-interactive cursor-pointer">
+            Lanjut Bayar QRIS &amp; Cetak
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-3">
+        <h2 class="font-bold text-slate-900 text-sm">Kode Unik Tersimpan di Perangkat Ini</h2>
+        <div id="savedCodesList" class="text-xs text-slate-500">Belum ada kode unik tersimpan. Buat pesanan mode "Atur dari Rumah" di menu Mulai Cetak.</div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: LOKASI KIOS ==================== -->
+    <section id="view-locations" class="page-view hidden max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-6">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-brand-blue">Titik Layanan</span>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Lokasi Kios SelfPrint</h1>
+        <p class="text-sm text-slate-600 mt-1">Temukan mesin cetak mandiri SelfPrint yang siap nemenin tugasmu 24 jam.</p>
+      </div>
+
+      <div class="bg-white rounded-3xl border-2 border-brand-blue/30 p-6 sm:p-8 shadow-sm grid md:grid-cols-12 gap-6 items-center card-interactive">
+        <div class="md:col-span-8 space-y-3">
+          <div id="locationStatusPill" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-brand-mintDark text-xs font-bold">
+            <span class="w-2 h-2 rounded-full bg-brand-mintDark animate-pulse"></span>
+            Aktif • Buka 24 Jam
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Politeknik Takumi (Kampus 1 — Dekat PT Minori)</h2>
+          <p class="text-sm text-slate-600 flex items-start gap-2">
+            <i data-lucide="map-pin" class="w-4 h-4 text-brand-blue shrink-0 mt-0.5"></i>
+            <span>Jl. Kp. Pagaulan, RT.013/RW.05, Sukaresmi, Cikarang Selatan, Kabupaten Bekasi, Jawa Barat 17530</span>
+          </p>
+          <div class="flex flex-wrap gap-2 pt-1 text-xs font-medium text-slate-600">
+            <span class="px-3 py-1 rounded-lg bg-slate-100">Kertas A4 HVS 80gsm</span>
+            <span class="px-3 py-1 rounded-lg bg-slate-100">Hitam Putih &amp; Warna</span>
+            <span class="px-3 py-1 rounded-lg bg-slate-100">Bayar QRIS</span>
+          </div>
+        </div>
+        <div class="md:col-span-4 flex flex-col gap-2.5">
+          <button type="button" data-nav="print" class="w-full py-3 rounded-xl bg-brand-blue hover:bg-brand-blueDark text-white font-bold text-sm btn-interactive cursor-pointer">
+            Cetak di Kios Ini
+          </button>
+          <a href="https://www.google.com/maps/search/?api=1&query=Politeknik+Takumi+Sukaresmi+Cikarang+Selatan" target="_blank" rel="noopener noreferrer" class="w-full py-3 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-800 font-semibold text-sm text-center transition">
+            Buka Google Maps &nearrow;
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: LAPOR KENDALA (PENGGUNA) ==================== -->
+    <section id="view-report" class="page-view hidden max-w-4xl mx-auto px-4 sm:px-6 py-10 space-y-6">
+      <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-5">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-brand-blue">Pelaporan Kendala</span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Ada Masalah di Kios? Lapor ke Admin</h1>
+          <p class="text-sm text-slate-600 mt-1">Laporanmu langsung masuk ke sistem Admin untuk dicek dan dikonfirmasi agar pengguna lain juga mendapat info peringatan.</p>
+        </div>
+
+        <form id="issueReportForm" class="space-y-4">
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label for="issueKioskSelect" class="block text-xs font-bold text-slate-700 uppercase mb-1">Lokasi Kios</label>
+              <select id="issueKioskSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-brand-blue">
+                <option value="Kios #01 - Politeknik Takumi">Kios #01 — Politeknik Takumi (Kampus 1)</option>
+              </select>
+            </div>
+            <div>
+              <label for="issueCategorySelect" class="block text-xs font-bold text-slate-700 uppercase mb-1">Jenis Kendala</label>
+              <select id="issueCategorySelect" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-brand-blue">
+                <option value="Kertas Macet / Habis">Kertas Macet / Habis</option>
+                <option value="Tinta Habis / Hasil Pudar">Tinta Habis / Hasil Pudar</option>
+                <option value="Hasil Cetak Terpotong / Rusak">Hasil Cetak Terpotong / Rusak</option>
+                <option value="Kendala Pembayaran QRIS">Kendala Pembayaran QRIS</option>
+                <option value="Mesin Mati / Layar Error">Mesin Mati / Layar Error</option>
+                <option value="Lainnya">Lainnya</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label for="issueReporterInput" class="block text-xs font-bold text-slate-700 uppercase mb-1">Nama / Kontak (Opsional)</label>
+              <input type="text" id="issueReporterInput" placeholder="Mis. Budi / 0812xxx" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-brand-blue" />
+            </div>
+            <div>
+              <label for="issueTxCodeInput" class="block text-xs font-bold text-slate-700 uppercase mb-1">Kode Transaksi / Unik (Opsional)</label>
+              <input type="text" id="issueTxCodeInput" placeholder="Mis. SP-4829" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm uppercase focus:outline-none focus:border-brand-blue" />
+            </div>
+          </div>
+
+          <div>
+            <label for="issueDescInput" class="block text-xs font-bold text-slate-700 uppercase mb-1">Ceritakan Kendalanya</label>
+            <textarea id="issueDescInput" rows="3" required placeholder="Contoh: Kertas nyangkut di halaman ke-2, hasil tinta hitam agak bergaris..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-brand-blue"></textarea>
+          </div>
+
+          <button type="submit" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-brand-blue hover:bg-brand-blueDark text-white font-bold text-sm btn-interactive flex items-center justify-center gap-2 cursor-pointer">
+            <i data-lucide="send" class="w-4 h-4"></i>
+            Kirim Laporan ke Admin
+          </button>
+        </form>
+      </div>
+
+      <!-- User-visible Issue History -->
+      <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-3">
+        <h2 class="font-bold text-slate-900 text-base">Catatan Kendala Terkini</h2>
+        <div id="userIssuesList" class="space-y-2.5 text-xs text-slate-500">
+          Belum ada laporan kendala yang tercatat.
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: FAQ ==================== -->
+    <section id="view-faq" class="page-view hidden max-w-4xl mx-auto px-4 sm:px-6 py-10 space-y-6">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-brand-blue">Pusat Bantuan</span>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Pertanyaan yang Sering Ditanyakan (FAQ)</h1>
+      </div>
+      <div id="faqList" class="space-y-3"></div>
+    </section>
+
+    <!-- ==================== VIEW: KEBIJAKAN PRIVASI ==================== -->
+    <section id="view-privacy" class="page-view hidden max-w-4xl mx-auto px-4 sm:px-6 py-10">
+      <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-10 shadow-sm space-y-5">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-brand-blue">Keamanan &amp; Privasi</span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Kebijakan Privasi SelfPrint</h1>
+        </div>
+        <div class="space-y-4 text-sm text-slate-600 leading-relaxed">
+          <div>
+            <h2 class="font-bold text-slate-900 text-base mb-1">1. Keamanan &amp; Penghapusan Dokumen</h2>
+            <p>Dokumen yang kamu unggah cuma dipakai buat proses pencetakan di kios SelfPrint. Setelah selesai cetak, file otomatis terhapus biar gak bisa diakses siapa pun.</p>
+          </div>
+          <div>
+            <h2 class="font-bold text-slate-900 text-base mb-1">2. Penggunaan Kode Unik</h2>
+            <p>Kode Unik berfungsi sebagai kunci pengaman supaya dokumen hanya dicetak saat pemilik kode berada di kios dan menyelesaikan pembayaran QRIS.</p>
+          </div>
+          <div>
+            <h2 class="font-bold text-slate-900 text-base mb-1">3. Pembayaran QRIS</h2>
+            <p>Pembayaran dilakukan via QRIS sesuai nominal cetak. SelfPrint tidak menyimpan PIN, password, atau data akun dompet digital kamu.</p>
+          </div>
+          <div>
+            <h2 class="font-bold text-slate-900 text-base mb-1">4. Layanan Bantuan</h2>
+            <p>Kalau ada kendala cetak, silakan isi menu <strong>Lapor Kendala</strong> atau chat WhatsApp Admin di <a href="https://wa.me/628811227511" target="_blank" rel="noopener noreferrer" class="text-brand-blue font-semibold underline">08811227511</a>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: DASHBOARD ADMIN (PIN 1427) ==================== -->
+    <section id="view-admin" class="page-view hidden max-w-6xl mx-auto px-4 sm:px-6 py-10">
+      <!-- Admin PIN Lock Screen -->
+      <div id="adminLockScreen" class="max-w-md mx-auto bg-white rounded-3xl border border-slate-200 p-7 shadow-lg text-center space-y-5">
+        <div class="w-14 h-14 rounded-2xl bg-blue-100 text-brand-blue flex items-center justify-center mx-auto">
+          <i data-lucide="lock" class="w-7 h-7"></i>
+        </div>
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-brand-blue">Akses Terbatas</span>
+          <h1 class="text-2xl font-extrabold text-slate-900 mt-1">Masuk Dashboard Admin</h1>
+          <p class="text-xs text-slate-500 mt-1">Masukkan 4 digit PIN Admin untuk memantau kertas, tinta, transaksi, dan kendala kios.</p>
+        </div>
+        <form id="adminPinForm" class="space-y-3">
+          <input type="password" id="adminPinInput" maxlength="8" inputmode="numeric" placeholder="Masukkan PIN" class="w-full px-4 py-3 rounded-xl border-2 border-slate-300 text-center text-xl font-extrabold tracking-widest focus:outline-none focus:border-brand-blue" />
+          <div id="adminPinError" class="hidden text-xs font-semibold text-red-600">PIN salah. Silakan coba lagi.</div>
+          <button type="submit" class="w-full py-3 rounded-xl bg-brand-blue hover:bg-brand-blueDark text-white font-bold text-sm btn-interactive cursor-pointer">
+            Buka Dashboard
+          </button>
+        </form>
+      </div>
+
+      <!-- Admin Dashboard Content -->
+      <div id="adminDashboardPanel" class="hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-brand-blue">Admin Control Center</span>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Monitoring Kios &amp; Transaksi</h1>
+          </div>
+          <button type="button" id="adminLogoutBtn" class="px-4 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-50 cursor-pointer">
+            Kunci Dashboard
+          </button>
+        </div>
+
+        <!-- Top KPIs: Paper, Ink CMYK, Kiosk Status -->
+        <div class="grid lg:grid-cols-3 gap-5">
+          <!-- Sisa Kertas A4 -->
+          <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="font-bold text-slate-900 flex items-center gap-2 text-sm">
+                <i data-lucide="layers" class="w-4 h-4 text-brand-blue"></i>
+                Sisa Kertas A4
+              </h2>
+              <span id="adminPaperBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Aman</span>
+            </div>
+            <div class="flex items-baseline gap-1.5">
+              <span id="adminPaperCount" class="text-4xl font-extrabold text-slate-900">500</span>
+              <span class="text-sm text-slate-500">/ 500 lembar</span>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-3 overflow-hidden">
+              <div id="adminPaperBar" class="bg-brand-blue h-3 rounded-full transition-all" style="width: 100%"></div>
+            </div>
+            <button type="button" id="refillPaperBtn" class="w-full py-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-brand-blue font-bold text-xs transition cursor-pointer">
+              + Isi Ulang Kertas Penuh (500 lbr)
+            </button>
+          </div>
+
+          <!-- Sisa Tinta CMYK -->
+          <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="font-bold text-slate-900 flex items-center gap-2 text-sm">
+                <i data-lucide="droplets" class="w-4 h-4 text-brand-blue"></i>
+                Sisa Tinta / Toner (CMYK)
+              </h2>
+              <button type="button" id="refillInkBtn" class="text-xs font-bold text-brand-blue hover:underline cursor-pointer">
+                Reset 100%
+              </button>
+            </div>
+            <div class="space-y-2.5 text-xs">
+              <div>
+                <div class="flex justify-between font-semibold mb-1"><span>Cyan (C)</span><span id="inkCVal">100%</span></div>
+                <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden"><div id="inkCBar" class="bg-cyan-500 h-2 rounded-full" style="width:100%"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between font-semibold mb-1"><span>Magenta (M)</span><span id="inkMVal">100%</span></div>
+                <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden"><div id="inkMBar" class="bg-pink-500 h-2 rounded-full" style="width:100%"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between font-semibold mb-1"><span>Yellow (Y)</span><span id="inkYVal">100%</span></div>
+                <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden"><div id="inkYBar" class="bg-amber-400 h-2 rounded-full" style="width:100%"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between font-semibold mb-1"><span>Black (K)</span><span id="inkKVal">100%</span></div>
+                <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden"><div id="inkKBar" class="bg-slate-900 h-2 rounded-full" style="width:100%"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Kontrol Status Kios & Pop-up Peringatan -->
+          <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-3">
+            <h2 class="font-bold text-slate-900 flex items-center gap-2 text-sm">
+              <i data-lucide="radio" class="w-4 h-4 text-brand-blue"></i>
+              Status Kios &amp; Peringatan Pengguna
+            </h2>
+            <select id="adminKioskStatusSelect" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold focus:outline-none focus:border-brand-blue">
+              <option value="online">Online (Normal • Tidak Ada Peringatan)</option>
+              <option value="warning">Ada Kendala (Tampilkan Pop-up &amp; Banner Peringatan)</option>
+              <option value="maintenance">Maintenance (Kios Sementara Tutup)</option>
+            </select>
+            <textarea id="adminWarningMsgInput" rows="2" placeholder="Pesan peringatan untuk pengguna di kios Politeknik Takumi..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-brand-blue"></textarea>
+            <button type="button" id="saveKioskStatusBtn" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs btn-interactive cursor-pointer">
+              Simpan Status &amp; Update Tampilan Pengguna
+            </button>
+          </div>
+        </div>
+
+        <!-- Laporan Kendala Masuk -->
+        <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="font-bold text-slate-900 text-base">Laporan Kendala dari Pengguna</h2>
+              <p class="text-xs text-slate-500">Pastikan kendala lalu konfirmasi untuk langsung memunculkan pop-up peringatan di halaman pengguna.</p>
+            </div>
+            <span id="adminIssuesCountBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-700">0 Laporan</span>
+          </div>
+          <div id="adminIssuesTableWrap" class="space-y-2.5 text-xs text-slate-500">
+            Belum ada laporan kendala masuk.
+          </div>
+        </div>
+
+        <!-- Riwayat Transaksi & Ekspor Excel -->
+        <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="font-bold text-slate-900 text-base">Riwayat Transaksi &amp; Cetak Excel</h2>
+              <p id="adminTxSummaryLine" class="text-xs text-slate-500 mt-0.5">Total: 0 transaksi • Rp0</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="adminTxPeriodSelect" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white focus:outline-none focus:border-brand-blue">
+                <option value="all">Semua Transaksi</option>
+                <option value="weekly">Mingguan (7 Hari Terakhir)</option>
+                <option value="monthly">Bulanan (Bulan Ini)</option>
+              </select>
+              <button type="button" id="exportExcelBtn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs btn-interactive cursor-pointer">
+                <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                Download Excel (.xlsx)
+              </button>
+            </div>
+          </div>
+
+          <!-- Visualisasi Keuangan Pie Chart -->
+          <div class="grid md:grid-cols-12 gap-4 items-center p-4 rounded-2xl bg-slate-50 border border-slate-200">
+            <div class="md:col-span-5">
+              <div class="relative h-56 flex items-center justify-center">
+                <canvas id="adminFinancePieChart" class="hidden"></canvas>
+                <div id="adminPieEmptyState" class="text-center text-xs text-slate-400 px-4">
+                  Belum ada data transaksi pada periode ini untuk ditampilkan di grafik.
+                </div>
+              </div>
+            </div>
+            <div class="md:col-span-7 space-y-3">
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-brand-blue">Analisis Keuangan</span>
+                <h3 class="text-sm font-extrabold text-slate-900">Komposisi Pendapatan: Hitam Putih vs Berwarna</h3>
+              </div>
+              <div class="grid grid-cols-2 gap-3 text-xs">
+                <div class="p-3 rounded-xl bg-white border border-slate-200">
+                  <div class="flex items-center gap-1.5 text-slate-500 font-semibold">
+                    <span class="w-2.5 h-2.5 rounded-full bg-slate-800"></span>
+                    Hitam Putih
+                  </div>
+                  <div id="pieBwAmount" class="text-base font-extrabold text-slate-900 mt-1">Rp0</div>
+                  <div id="pieBwMeta" class="text-[11px] text-slate-500">0 lembar (0%)</div>
+                </div>
+                <div class="p-3 rounded-xl bg-white border border-blue-200">
+                  <div class="flex items-center gap-1.5 text-brand-blue font-semibold">
+                    <span class="w-2.5 h-2.5 rounded-full bg-brand-blue"></span>
+                    Berwarna
+                  </div>
+                  <div id="pieColorAmount" class="text-base font-extrabold text-brand-blue mt-1">Rp0</div>
+                  <div id="pieColorMeta" class="text-[11px] text-slate-500">0 lembar (0%)</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto border border-slate-200 rounded-2xl">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 text-slate-600 uppercase border-b border-slate-200">
+                <tr>
+                  <th class="px-4 py-3 font-bold">Tanggal</th>
+                  <th class="px-4 py-3 font-bold">Kode</th>
+                  <th class="px-4 py-3 font-bold">Dokumen</th>
+                  <th class="px-4 py-3 font-bold">Mode</th>
+                  <th class="px-4 py-3 font-bold">Lembar</th>
+                  <th class="px-4 py-3 font-bold text-right">Total (Rp)</th>
+                </tr>
+              </thead>
+              <tbody id="adminTxTbody" class="divide-y divide-slate-100">
+                <tr><td colspan="6" class="px-4 py-6 text-center text-slate-400">Belum ada transaksi tercatat. Coba selesaikan 1 proses cetak di menu Mulai Cetak.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Floating WhatsApp Bantuan Button -->
+  <a href="https://wa.me/628811227511?text=Halo%20Admin%20SelfPrint%2C%20saya%20butuh%20bantuan%20cetak%20dokumen." target="_blank" rel="noopener noreferrer" class="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 bg-[#25D366] hover:bg-[#1EBE5D] text-white font-bold text-sm px-4 py-3 rounded-full shadow-xl btn-interactive" aria-label="Bantuan WhatsApp SelfPrint">
+    <i data-lucide="message-circle" class="w-5 h-5"></i>
+    <span>Bantuan</span>
+  </a>
+
+  <!-- Footer -->
+  <footer class="bg-slate-900 text-slate-300 border-t border-slate-800 mt-auto">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="inline-flex items-center gap-2 bg-[#0B4FE8] border border-[#22D3A5] rounded-lg px-2.5 py-1">
+          <span class="font-serifLogo text-sm"><span class="text-white">Self</span><span class="text-[#22D3A5]">Print</span></span>
+        </div>
+        <span class="text-xs text-slate-400">Nge-Print Mandiri 24 Jam, Anti Drama Deadline</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-4 text-xs font-medium">
+        <button type="button" data-nav="locations" class="hover:text-white transition cursor-pointer">Lokasi Kios</button>
+        <button type="button" data-nav="report" class="hover:text-white transition cursor-pointer">Lapor Kendala</button>
+        <button type="button" data-nav="faq" class="hover:text-white transition cursor-pointer">FAQ</button>
+        <button type="button" data-nav="privacy" class="hover:text-white transition cursor-pointer">Kebijakan Privasi</button>
+        <button type="button" data-nav="admin" class="hover:text-brand-mint transition cursor-pointer">Admin</button>
+      </div>
+      <div class="text-xs text-slate-500">
+        &copy; 2026 SelfPrint. All rights reserved.
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const BOOKING_KEY = 'selfprint_booking_codes_v1';
+      const TX_KEY = 'selfprint_transactions_v1';
+      const KIOSK_KEY = 'selfprint_kiosk_state_v1';
+      const ISSUES_KEY = 'selfprint_issues_v1';
+      const ADMIN_PIN = '1427';
+      const PRICE_BW = 1000;
+      const PRICE_COLOR = 1500;
+      const MAX_PAPER = 500;
+
+      const defaultKioskState = {
+        paperRemaining: 500,
+        ink: { c: 100, m: 100, y: 100, k: 100 },
+        status: 'online', // 'online' | 'warning' | 'maintenance'
+        warningMessage: ''
+      };
+
+      const state = {
+        view: 'home',
+        mode: 'dari_rumah',
+        file: null,
+        colorMode: 'bw',
+        pageMode: 'all',
+        rangeFrom: 1,
+        rangeTo: 1,
+        customPagesText: '',
+        copies: 1,
+        orientation: 'portrait',
+        activeOrder: null,
+        printTimer: null,
+        adminUnlocked: false,
+        warningDismissedThisSession: false,
+        financeChart: null
+      };
+
+      const faqItems = [
+        {
+          q: 'Format file apa aja yang bisa dicetak di SelfPrint?',
+          a: 'SelfPrint mendukung file PDF, gambar (JPG, PNG), Microsoft Word (DOC, DOCX), dan PowerPoint (PPT, PPTX). File Excel (.xls/.xlsx) belum didukung biar hasil cetaknya tetap rapi.'
+        },
+        {
+          q: 'Apa bedanya mode "Atur dari Rumah" dan "Langsung di Kios"?',
+          a: 'Mode Atur dari Rumah bikin kamu bisa upload dan setting halaman dulu buat dapat Kode Unik tanpa bayar di awal. Bayar QRIS-nya nanti pas udah di kios. Kalau mode Langsung di Kios, habis atur langsung scan QRIS dan cetak.'
+        },
+        {
+          q: 'Berapa tarif cetak di SelfPrint?',
+          a: 'Tarif kertas A4 adalah Rp1.000/lembar untuk Hitam Putih dan Rp1.500/lembar untuk Berwarna, tanpa biaya admin tambahan.'
+        },
+        {
+          q: 'Bagaimana kalau kertas macet atau tinta pudar di kios?',
+          a: 'Kamu bisa langsung lapor lewat menu Lapor Kendala di website ini atau klik tombol Bantuan WhatsApp (08811227511). Setelah admin cek dan konfirmasi, sistem akan memunculkan info peringatan untuk pengguna lain.'
+        },
+        {
+          q: 'Apakah file saya aman dan gak dilihat orang lain?',
+          a: 'Aman banget. File cuma diproses sesuai Kode Unik atau sesi cetakmu dan langsung terhapus otomatis setelah pencetakan selesai.'
+        }
+      ];
+
+      function safeGet(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+      function safeSet(key, val) {
+        try {
+          localStorage.setItem(key, JSON.stringify(val));
+        } catch (e) {}
+      }
+
+      function getKioskState() {
+        const stored = safeGet(KIOSK_KEY, null);
+        if (!stored) return JSON.parse(JSON.stringify(defaultKioskState));
+        return {
+          paperRemaining: typeof stored.paperRemaining === 'number' ? stored.paperRemaining : 500,
+          ink: stored.ink || { c: 100, m: 100, y: 100, k: 100 },
+          status: stored.status || 'online',
+          warningMessage: stored.warningMessage || ''
+        };
+      }
+
+      function showToast(msg) {
+        const box = document.getElementById('toastBox');
+        document.getElementById('toastText').textContent = msg;
+        box.classList.remove('hidden');
+        setTimeout(() => box.classList.add('hidden'), 3200);
+      }
+
+      function formatRp(num) {
+        return 'Rp' + Number(num || 0).toLocaleString('id-ID');
+      }
+
+      function syncKioskStatusUI(forceShowModal) {
+        const ks = getKioskState();
+        document.getElementById('heroPaperReadout').textContent = `${ks.paperRemaining} lbr`;
+
+        const heroBadge = document.getElementById('heroKioskBadge');
+        const locPill = document.getElementById('locationStatusPill');
+        const banner = document.getElementById('kioskWarningBanner');
+        const bannerText = document.getElementById('kioskWarningBannerText');
+        const modal = document.getElementById('kioskWarningModal');
+        const modalText = document.getElementById('kioskWarningModalText');
+
+        if (ks.status === 'online') {
+          heroBadge.className = 'inline-flex items-center gap-1.5 text-xs font-semibold bg-brand-mint text-slate-900 px-2.5 py-1 rounded-full';
+          heroBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-slate-900 animate-pulse"></span>Online 24 Jam';
+          locPill.className = 'inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-brand-mintDark text-xs font-bold';
+          locPill.innerHTML = '<span class="w-2 h-2 rounded-full bg-brand-mintDark animate-pulse"></span>Aktif • Buka 24 Jam';
+          banner.classList.add('hidden');
+          modal.classList.add('hidden');
+        } else {
+          const isMaint = ks.status === 'maintenance';
+          const defaultMsg = isMaint
+            ? 'Kios Politeknik Takumi sedang maintenance sementara. Hubungi WhatsApp 08811227511 untuk info lebih lanjut.'
+            : 'Perhatian: Terkonfirmasi ada kendala pada kios Politeknik Takumi dan sedang ditangani admin.';
+          const msg = ks.warningMessage.trim() || defaultMsg;
+
+          heroBadge.className = 'inline-flex items-center gap-1.5 text-xs font-semibold bg-amber-400 text-slate-950 px-2.5 py-1 rounded-full';
+          heroBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-slate-950 animate-pulse"></span>${isMaint ? 'Maintenance' : 'Ada Kendala'}`;
+
+          locPill.className = 'inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 border border-amber-300 text-amber-800 text-xs font-bold';
+          locPill.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-600 animate-pulse"></span>${isMaint ? 'Sedang Maintenance' : 'Ada Kendala (Cek Info)'}`;
+
+          bannerText.textContent = msg;
+          banner.classList.remove('hidden');
+
+          if ((forceShowModal || !state.warningDismissedThisSession) && state.view !== 'admin') {
+            modalText.textContent = msg;
+            modal.classList.remove('hidden');
+          }
+        }
+      }
+
+      function navigate(viewName) {
+        state.view = viewName;
+        document.querySelectorAll('.page-view').forEach(el => el.classList.add('hidden'));
+        const target = document.getElementById('view-' + viewName);
+        if (target) target.classList.remove('hidden');
+
+        document.querySelectorAll('.nav-link').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.nav === viewName);
+        });
+
+        document.getElementById('mobileMenu').classList.add('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        if (viewName === 'redeem') renderSavedCodes();
+        if (viewName === 'report') renderUserIssues();
+        if (viewName === 'admin') renderAdminView();
+      }
+
+      function parseCustomPages(text, maxPage) {
+        const set = new Set();
+        const parts = String(text || '').split(',');
+        for (const part of parts) {
+          const clean = part.trim();
+          if (!clean) continue;
+          if (clean.includes('-')) {
+            const [aStr, bStr] = clean.split('-');
+            let a = parseInt(aStr, 10);
+            let b = parseInt(bStr, 10);
+            if (!isNaN(a) && !isNaN(b)) {
+              if (a > b) [a, b] = [b, a];
+              for (let i = Math.max(1, a); i <= Math.min(maxPage, b); i++) set.add(i);
+            }
+          } else {
+            const n = parseInt(clean, 10);
+            if (!isNaN(n) && n >= 1 && n <= maxPage) set.add(n);
+          }
+        }
+        return Array.from(set).sort((a, b) => a - b);
+      }
+
+      function getSelectedPages() {
+        if (!state.file) return [];
+        const total = Math.max(1, state.file.totalPages || 1);
+        if (state.pageMode === 'all') return Array.from({ length: total }, (_, i) => i + 1);
+        if (state.pageMode === 'first') return [1];
+        if (state.pageMode === 'last') return [total];
+        if (state.pageMode === 'range') {
+          let from = Math.max(1, Math.min(total, parseInt(state.rangeFrom, 10) || 1));
+          let to = Math.max(1, Math.min(total, parseInt(state.rangeTo, 10) || total));
+          if (from > to) [from, to] = [to, from];
+          const arr = [];
+          for (let i = from; i <= to; i++) arr.push(i);
+          return arr;
+        }
+        if (state.pageMode === 'custom') return parseCustomPages(state.customPagesText, total);
+        return [];
+      }
+
+      function updateCalculations() {
+        const selected = getSelectedPages();
+        const pageCount = selected.length;
+        const copies = Math.max(1, Math.min(50, parseInt(state.copies, 10) || 1));
+        const totalSheets = pageCount * copies;
+        const unitPrice = state.colorMode === 'color' ? PRICE_COLOR : PRICE_BW;
+        const totalCost = totalSheets * unitPrice;
+
+        const summaryEl = document.getElementById('selectedPagesSummary');
+        if (!state.file) {
+          summaryEl.innerHTML = 'Halaman dicetak: <strong class="text-slate-900">Belum ada dokumen</strong>';
+        } else if (pageCount === 0) {
+          summaryEl.innerHTML = '<span class="text-red-600 font-semibold">Format halaman belum valid atau di luar rentang (1–' + state.file.totalPages + ').</span>';
+        } else {
+          const previewNums = selected.length > 8
+            ? selected.slice(0, 6).join(', ') + ', ... ' + selected[selected.length - 1]
+            : selected.join(', ');
+          summaryEl.innerHTML = `Halaman dicetak (<strong>${pageCount} hal</strong>): <span class="text-brand-blue font-semibold">${previewNums}</span>`;
+        }
+
+        document.getElementById('summarySheetsText').textContent = `${totalSheets} lembar (${pageCount} hal × ${copies})`;
+        document.getElementById('summaryUnitPriceText').textContent = `${formatRp(unitPrice)} / lbr`;
+        document.getElementById('summaryTotalText').textContent = formatRp(totalCost);
+      }
+
+      function setMode(mode) {
+        state.mode = mode;
+        const rBtn = document.getElementById('modeRemoteBtn');
+        const kBtn = document.getElementById('modeKioskBtn');
+        const rBadge = document.getElementById('badgeRemote');
+        const kBadge = document.getElementById('badgeKiosk');
+        const lbl = document.getElementById('proceedBtnLabel');
+
+        if (mode === 'dari_rumah') {
+          rBtn.className = 'text-left p-4 rounded-2xl border-2 border-brand-blue bg-blue-50/60 transition cursor-pointer';
+          kBtn.className = 'text-left p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-slate-300 transition cursor-pointer';
+          rBadge.classList.remove('hidden');
+          kBadge.classList.add('hidden');
+          lbl.textContent = 'Buat Kode Unik (Bayar di Kios)';
+        } else {
+          kBtn.className = 'text-left p-4 rounded-2xl border-2 border-brand-blue bg-blue-50/60 transition cursor-pointer';
+          rBtn.className = 'text-left p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-slate-300 transition cursor-pointer';
+          kBadge.classList.remove('hidden');
+          rBadge.classList.add('hidden');
+          lbl.textContent = 'Lanjut ke Pembayaran QRIS';
+        }
+      }
+
+      function setColorMode(cm) {
+        state.colorMode = cm;
+        const bw = document.getElementById('optBwBtn');
+        const col = document.getElementById('optColorBtn');
+        if (cm === 'bw') {
+          bw.className = 'p-3 rounded-xl border-2 border-brand-blue bg-blue-50/70 text-left transition cursor-pointer';
+          col.className = 'p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-slate-300 text-left transition cursor-pointer';
+        } else {
+          col.className = 'p-3 rounded-xl border-2 border-brand-blue bg-blue-50/70 text-left transition cursor-pointer';
+          bw.className = 'p-3 rounded-xl border-2 border-slate-200 bg-white hover:border-slate-300 text-left transition cursor-pointer';
+        }
+        updateCalculations();
+      }
+
+      function renderFilePreview() {
+        const box = document.getElementById('filePreviewBox');
+        const container = document.getElementById('visualPreviewContainer');
+        const officeNote = document.getElementById('officeNote');
+        if (!state.file) {
+          box.classList.add('hidden');
+          return;
+        }
+        box.classList.remove('hidden');
+        document.getElementById('fileNameDisplay').textContent = state.file.name;
+        document.getElementById('fileMetaDisplay').textContent = `${state.file.ext.toUpperCase()} • ${state.file.sizeLabel}`;
+        document.getElementById('totalPagesInput').value = state.file.totalPages;
+        document.getElementById('rangeToInput').value = state.file.totalPages;
+        state.rangeTo = state.file.totalPages;
+
+        officeNote.classList.toggle('hidden', state.file.typeCategory !== 'office');
+
+        if (state.file.typeCategory === 'image' && state.file.objectUrl) {
+          container.innerHTML = `<img src="${state.file.objectUrl}" alt="Pratinjau gambar" class="max-h-72 w-auto mx-auto object-contain p-2" />`;
+        } else if (state.file.typeCategory === 'pdf' && state.file.objectUrl) {
+          container.innerHTML = `<iframe src="${state.file.objectUrl}#toolbar=0" class="w-full h-72 border-0" title="Pratinjau PDF"></iframe>`;
+        } else if (state.file.typeCategory === 'sample') {
+          container.innerHTML = `
+            <div class="p-6 text-center space-y-2">
+              <div class="w-12 h-12 rounded-2xl bg-blue-100 text-brand-blue flex items-center justify-center mx-auto font-extrabold">PDF</div>
+              <div class="text-sm font-bold text-slate-800">${state.file.name}</div>
+              <div class="text-xs text-slate-500">Dokumen contoh 5 halaman siap disimulasikan di semua mode cetak.</div>
+            </div>`;
+        } else {
+          container.innerHTML = `
+            <div class="p-6 text-center space-y-2">
+              <div class="w-12 h-12 rounded-2xl bg-blue-100 text-brand-blue flex items-center justify-center mx-auto font-extrabold uppercase">${state.file.ext}</div>
+              <div class="text-sm font-bold text-slate-800">${state.file.name}</div>
+              <div class="text-xs text-slate-500">File siap dicetak (Ukuran A4). Sesuaikan jumlah halaman di kolom Total Hal bila perlu.</div>
+            </div>`;
+        }
+        updateCalculations();
+      }
+
+      async function handleFileUpload(file) {
+        const errBox = document.getElementById('fileErrorBox');
+        const errText = document.getElementById('fileErrorText');
+        errBox.classList.add('hidden');
+        if (!file) return;
+
+        const ext = (file.name.split('.').pop() || '').toLowerCase();
+        const blocked = ['xls', 'xlsx', 'csv', 'ods'];
+        const allowed = ['pdf', 'jpg', 'jpeg', 'png', 'doc', 'docx', 'ppt', 'pptx'];
+
+        if (blocked.includes(ext) || !allowed.includes(ext)) {
+          errText.textContent = blocked.includes(ext)
+            ? `Format .${ext} (Excel) belum didukung. Gunakan PDF, JPG, PNG, Word, atau PPT.`
+            : `Format .${ext} tidak didukung. Pilih file PDF, JPG, PNG, Word (DOC/DOCX), atau PPT (PPT/PPTX).`;
+          errBox.classList.remove('hidden');
+          return;
+        }
+
+        if (state.file && state.file.objectUrl) URL.revokeObjectURL(state.file.objectUrl);
+
+        const sizeKB = Math.max(1, Math.round(file.size / 1024));
+        const sizeLabel = sizeKB >= 1024 ? (sizeKB / 1024).toFixed(1) + ' MB' : sizeKB + ' KB';
+        let typeCategory = 'office';
+        let totalPages = 1;
+        let objectUrl = null;
+
+        if (['jpg', 'jpeg', 'png'].includes(ext)) {
+          typeCategory = 'image';
+          objectUrl = URL.createObjectURL(file);
+        } else if (ext === 'pdf') {
+          typeCategory = 'pdf';
+          objectUrl = URL.createObjectURL(file);
+          try {
+            if (window.PDFLib) {
+              const buf = await file.arrayBuffer();
+              const pdfDoc = await window.PDFLib.PDFDocument.load(buf, { ignoreEncryption: true });
+              totalPages = pdfDoc.getPageCount() || 1;
+            }
+          } catch (e) {
+            totalPages = 1;
+            showToast('Jumlah halaman PDF bisa disesuaikan manual di kolom Total Hal.');
+          }
+        }
+
+        state.file = { name: file.name, ext, typeCategory, sizeLabel, totalPages, objectUrl };
+        renderFilePreview();
+      }
+
+      function showPrintSubPanel(panelId) {
+        ['printConfigPanel', 'remoteSuccessPanel', 'paymentPanel', 'printingStatusPanel'].forEach(id => {
+          document.getElementById(id).classList.toggle('hidden', id !== panelId);
+        });
+      }
+
+      function buildOrderObject() {
+        const pages = getSelectedPages();
+        const copies = Math.max(1, parseInt(state.copies, 10) || 1);
+        const unitPrice = state.colorMode === 'color' ? PRICE_COLOR : PRICE_BW;
+        const totalSheets = pages.length * copies;
+        const totalCost = totalSheets * unitPrice;
+        return {
+          code: 'SP-' + Math.floor(1000 + Math.random() * 9000),
+          fileName: state.file.name,
+          colorMode: state.colorMode,
+          colorLabel: state.colorMode === 'color' ? 'Berwarna' : 'Hitam Putih',
+          paper: 'A4',
+          orientation: state.orientation === 'landscape' ? 'Landscape' : 'Portrait',
+          pagesCount: pages.length,
+          copies,
+          totalSheets,
+          totalCost,
+          createdAtIso: new Date().toISOString(),
+          createdAt: new Date().toLocaleString('id-ID')
+        };
+      }
+
+      function openPaymentScreen(order) {
+        state.activeOrder = order;
+        navigate('print');
+        document.getElementById('payTotalAmount').textContent = formatRp(order.totalCost);
+        document.getElementById('payOrderMeta').innerHTML = `
+          <div class="font-bold text-slate-800 truncate max-w-[200px]">${order.fileName}</div>
+          <div>${order.colorLabel} • ${order.totalSheets} lbr A4</div>
+        `;
+        showPrintSubPanel('paymentPanel');
+      }
+
+      function recordCompletedTransaction(order) {
+        const txs = safeGet(TX_KEY, []);
+        txs.unshift({
+          ...order,
+          paidAtIso: new Date().toISOString(),
+          paidAtLabel: new Date().toLocaleString('id-ID'),
+          method: 'QRIS DANA',
+          status: 'Selesai'
+        });
+        safeSet(TX_KEY, txs);
+
+        const ks = getKioskState();
+        ks.paperRemaining = Math.max(0, ks.paperRemaining - order.totalSheets);
+        const kDrop = order.totalSheets * (order.colorMode === 'color' ? 0.12 : 0.18);
+        ks.ink.k = Math.max(0, Number((ks.ink.k - kDrop).toFixed(1)));
+        if (order.colorMode === 'color') {
+          const cmyDrop = order.totalSheets * 0.14;
+          ks.ink.c = Math.max(0, Number((ks.ink.c - cmyDrop).toFixed(1)));
+          ks.ink.m = Math.max(0, Number((ks.ink.m - cmyDrop).toFixed(1)));
+          ks.ink.y = Math.max(0, Number((ks.ink.y - cmyDrop).toFixed(1)));
+        }
+        safeSet(KIOSK_KEY, ks);
+        syncKioskStatusUI(false);
+      }
+
+      function startPrintingSimulation() {
+        if (!state.activeOrder) return;
+        showPrintSubPanel('printingStatusPanel');
+        const activeEl = document.getElementById('printingActiveState');
+        const doneEl = document.getElementById('printingDoneState');
+        const bar = document.getElementById('printProgressBar');
+        const lbl = document.getElementById('printProgressLabel');
+
+        activeEl.classList.remove('hidden');
+        doneEl.classList.add('hidden');
+        bar.style.width = '15%';
+        lbl.textContent = 'Mengirim dokumen ke kios Politeknik Takumi...';
+
+        if (state.printTimer) clearInterval(state.printTimer);
+        let pct = 15;
+        state.printTimer = setInterval(() => {
+          pct += 25;
+          if (pct === 40) lbl.textContent = 'Memverifikasi ukuran A4 & antrean printer...';
+          if (pct === 65) lbl.textContent = 'Sedang mencetak halaman...';
+          if (pct >= 100) {
+            clearInterval(state.printTimer);
+            bar.style.width = '100%';
+            recordCompletedTransaction(state.activeOrder);
+            activeEl.classList.add('hidden');
+            doneEl.classList.remove('hidden');
+            const o = state.activeOrder;
+            document.getElementById('receiptBox').innerHTML = `
+              <div class="flex justify-between"><span>Kode Transaksi</span><strong>${o.code}</strong></div>
+              <div class="flex justify-between"><span>Dokumen</span><strong class="truncate max-w-[190px]">${o.fileName}</strong></div>
+              <div class="flex justify-between"><span>Mode &amp; Kertas</span><strong>${o.colorLabel} • A4 (${o.orientation})</strong></div>
+              <div class="flex justify-between"><span>Total Cetak</span><strong>${o.totalSheets} lembar</strong></div>
+              <div class="flex justify-between border-t border-slate-200 pt-1.5 mt-1.5"><span>Total Dibayar (QRIS)</span><strong class="text-brand-blue">${formatRp(o.totalCost)}</strong></div>
+            `;
+          } else {
+            bar.style.width = pct + '%';
+          }
+        }, 500);
+      }
+
+      // Reliable Copy Code Function (works inside iframes & mobile browsers)
+      function copyTextReliably(text) {
+        let copied = false;
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.top = '-9999px';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          ta.setSelectionRange(0, text.length);
+          copied = document.execCommand('copy');
+          document.body.removeChild(ta);
+        } catch (e) {}
+
+        if (!copied && navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).catch(() => {});
+          copied = true;
+        }
+        return copied;
+      }
+
+      function renderSavedCodes() {
+        const list = safeGet(BOOKING_KEY, []);
+        const container = document.getElementById('savedCodesList');
+        if (!list.length) {
+          container.innerHTML = 'Belum ada kode unik tersimpan. Buat pesanan mode "Atur dari Rumah" di menu Mulai Cetak.';
+          return;
+        }
+        container.innerHTML = list.map(item => `
+          <div class="flex flex-wrap items-center justify-between gap-2 py-2.5 border-b border-slate-100 last:border-0">
+            <div>
+              <span class="font-extrabold text-brand-blue mr-2">${item.code}</span>
+              <span class="font-semibold text-slate-800">${item.fileName}</span>
+              <div class="text-[11px] text-slate-500">${item.colorLabel} • ${item.totalSheets} lbr • ${formatRp(item.totalCost)}</div>
+            </div>
+            <button type="button" data-use-code="${item.code}" class="px-3 py-1.5 rounded-lg bg-blue-50 text-brand-blue font-bold hover:bg-blue-100 cursor-pointer">
+              Pakai Kode
+            </button>
+          </div>
+        `).join('');
+      }
+
+      function renderUserIssues() {
+        const issues = safeGet(ISSUES_KEY, []);
+        const container = document.getElementById('userIssuesList');
+        if (!issues.length) {
+          container.innerHTML = 'Belum ada laporan kendala yang tercatat.';
+          return;
+        }
+        container.innerHTML = issues.map(it => {
+          const badgeCls = it.status === 'Terkonfirmasi'
+            ? 'bg-amber-100 text-amber-800'
+            : (it.status === 'Selesai' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-700');
+          return `
+            <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-1">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-bold text-slate-900">${it.category} • ${it.kiosk}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${badgeCls}">${it.status}</span>
+              </div>
+              <p class="text-slate-600">${it.description}</p>
+              <div class="text-[11px] text-slate-400">${it.createdAt}${it.txCode ? ' • Kode: ' + it.txCode : ''}</div>
+            </div>`;
+        }).join('');
+      }
+
+      function getFilteredTransactions() {
+        const txs = safeGet(TX_KEY, []);
+        const period = document.getElementById('adminTxPeriodSelect').value;
+        const now = new Date();
+        return txs.filter(tx => {
+          const d = new Date(tx.paidAtIso || tx.createdAtIso || Date.now());
+          if (period === 'weekly') {
+            return (now - d) <= 7 * 24 * 60 * 60 * 1000;
+          }
+          if (period === 'monthly') {
+            return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+          }
+          return true;
+        });
+      }
+
+      function renderAdminView() {
+        const lock = document.getElementById('adminLockScreen');
+        const panel = document.getElementById('adminDashboardPanel');
+        if (!state.adminUnlocked) {
+          lock.classList.remove('hidden');
+          panel.classList.add('hidden');
+          return;
+        }
+        lock.classList.add('hidden');
+        panel.classList.remove('hidden');
+
+        const ks = getKioskState();
+        document.getElementById('adminPaperCount').textContent = ks.paperRemaining;
+        const paperPct = Math.round((ks.paperRemaining / MAX_PAPER) * 100);
+        document.getElementById('adminPaperBar').style.width = paperPct + '%';
+        const pBadge = document.getElementById('adminPaperBadge');
+        if (ks.paperRemaining <= 50) {
+          pBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-red-100 text-red-700';
+          pBadge.textContent = 'Hampir Habis!';
+        } else if (ks.paperRemaining <= 150) {
+          pBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800';
+          pBadge.textContent = 'Menipis';
+        } else {
+          pBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+          pBadge.textContent = 'Aman';
+        }
+
+        ['c', 'm', 'y', 'k'].forEach(ch => {
+          const val = Math.max(0, Math.min(100, ks.ink[ch]));
+          document.getElementById('ink' + ch.toUpperCase() + 'Val').textContent = val + '%';
+          document.getElementById('ink' + ch.toUpperCase() + 'Bar').style.width = val + '%';
+        });
+
+        document.getElementById('adminKioskStatusSelect').value = ks.status;
+        document.getElementById('adminWarningMsgInput').value = ks.warningMessage;
+
+        // Issues
+        const issues = safeGet(ISSUES_KEY, []);
+        document.getElementById('adminIssuesCountBadge').textContent = `${issues.length} Laporan`;
+        const iWrap = document.getElementById('adminIssuesTableWrap');
+        if (!issues.length) {
+          iWrap.innerHTML = 'Belum ada laporan kendala masuk.';
+        } else {
+          iWrap.innerHTML = issues.map(it => `
+            <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-bold text-slate-900">${it.category}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-white border border-slate-200">${it.status}</span>
+                </div>
+                <p class="text-slate-700">${it.description}</p>
+                <div class="text-[11px] text-slate-400">${it.createdAt} • Pelapor: ${it.reporter || 'Anonim'}${it.txCode ? ' • Kode: ' + it.txCode : ''}</div>
+              </div>
+              <div class="flex flex-wrap gap-2 shrink-0">
+                <button type="button" data-confirm-issue="${it.id}" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold cursor-pointer">
+                  Konfirmasi &amp; Beri Pop-up
+                </button>
+                <button type="button" data-resolve-issue="${it.id}" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer">
+                  Tandai Selesai
+                </button>
+              </div>
+            </div>
+          `).join('');
+        }
+
+        // Transactions
+        const filtered = getFilteredTransactions();
+        const totalRev = filtered.reduce((acc, t) => acc + (t.totalCost || 0), 0);
+        const totalSheets = filtered.reduce((acc, t) => acc + (t.totalSheets || 0), 0);
+        document.getElementById('adminTxSummaryLine').textContent = `Total: ${filtered.length} transaksi • ${totalSheets} lembar • ${formatRp(totalRev)}`;
+
+        // Financial Pie Chart (Hitam Putih vs Berwarna)
+        let bwRev = 0, bwSheets = 0, colorRev = 0, colorSheets = 0;
+        filtered.forEach(t => {
+          const isColor = t.colorMode === 'color' || t.colorLabel === 'Berwarna';
+          if (isColor) {
+            colorRev += (t.totalCost || 0);
+            colorSheets += (t.totalSheets || 0);
+          } else {
+            bwRev += (t.totalCost || 0);
+            bwSheets += (t.totalSheets || 0);
+          }
+        });
+        const bwPct = totalRev > 0 ? Math.round((bwRev / totalRev) * 100) : 0;
+        const colorPct = totalRev > 0 ? (100 - bwPct) : 0;
+        document.getElementById('pieBwAmount').textContent = formatRp(bwRev);
+        document.getElementById('pieBwMeta').textContent = `${bwSheets} lembar (${bwPct}%)`;
+        document.getElementById('pieColorAmount').textContent = formatRp(colorRev);
+        document.getElementById('pieColorMeta').textContent = `${colorSheets} lembar (${colorPct}%)`;
+
+        const canvasEl = document.getElementById('adminFinancePieChart');
+        const emptyEl = document.getElementById('adminPieEmptyState');
+        if (state.financeChart) {
+          state.financeChart.destroy();
+          state.financeChart = null;
+        }
+        if (filtered.length > 0 && window.Chart) {
+          canvasEl.classList.remove('hidden');
+          emptyEl.classList.add('hidden');
+          state.financeChart = new window.Chart(canvasEl.getContext('2d'), {
+            type: 'pie',
+            data: {
+              labels: ['Hitam Putih', 'Berwarna'],
+              datasets: [{
+                data: [bwRev, colorRev],
+                backgroundColor: ['#1E293B', '#0B4FE8'],
+                borderColor: ['#FFFFFF', '#FFFFFF'],
+                borderWidth: 2,
+                hoverOffset: 6
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11, weight: 'bold' } } },
+                tooltip: {
+                  callbacks: {
+                    label: function(ctx) {
+                      const val = ctx.parsed || 0;
+                      const pct = totalRev > 0 ? Math.round((val / totalRev) * 100) : 0;
+                      return ` ${ctx.label}: ${formatRp(val)} (${pct}%)`;
+                    }
+                  }
+                }
+              }
+            }
+          });
+        } else {
+          canvasEl.classList.add('hidden');
+          emptyEl.classList.remove('hidden');
+        }
+
+        const tbody = document.getElementById('adminTxTbody');
+        if (!filtered.length) {
+          tbody.innerHTML = '<tr><td colspan="6" class="px-4 py-6 text-center text-slate-400">Belum ada transaksi tercatat pada periode ini.</td></tr>';
+        } else {
+          tbody.innerHTML = filtered.map(t => `
+            <tr class="hover:bg-slate-50">
+              <td class="px-4 py-3 text-slate-600 whitespace-nowrap">${t.paidAtLabel || t.createdAt}</td>
+              <td class="px-4 py-3 font-bold text-brand-blue">${t.code}</td>
+              <td class="px-4 py-3 text-slate-800 max-w-[180px] truncate">${t.fileName}</td>
+              <td class="px-4 py-3">${t.colorLabel}</td>
+              <td class="px-4 py-3">${t.totalSheets} lbr</td>
+              <td class="px-4 py-3 text-right font-bold text-slate-900">${formatRp(t.totalCost)}</td>
+            </tr>
+          `).join('');
+        }
+      }
+
+      function exportTransactionsToExcel() {
+        const filtered = getFilteredTransactions();
+        if (!filtered.length) {
+          showToast('Belum ada transaksi pada periode ini untuk diekspor.');
+          return;
+        }
+        if (!window.XLSX) {
+          showToast('Library Excel masih memuat, coba sebentar lagi.');
+          return;
+        }
+        const periodLabel = document.getElementById('adminTxPeriodSelect').selectedOptions[0].textContent;
+        const ks = getKioskState();
+
+        const rows = filtered.map((t, idx) => ({
+          'No': idx + 1,
+          'Tanggal & Waktu': t.paidAtLabel || t.createdAt,
+          'Kode Transaksi': t.code,
+          'Nama Dokumen': t.fileName,
+          'Mode Warna': t.colorLabel,
+          'Ukuran Kertas': t.paper || 'A4',
+          'Jumlah Lembar': t.totalSheets,
+          'Total Biaya (Rp)': t.totalCost,
+          'Metode Bayar': t.method || 'QRIS DANA',
+          'Status': t.status || 'Selesai'
+        }));
+
+        const totalSheets = filtered.reduce((a, b) => a + (b.totalSheets || 0), 0);
+        const totalCost = filtered.reduce((a, b) => a + (b.totalCost || 0), 0);
+        rows.push({
+          'No': '',
+          'Tanggal & Waktu': 'RINGKASAN TOTAL',
+          'Kode Transaksi': `${filtered.length} Transaksi`,
+          'Nama Dokumen': `Periode: ${periodLabel}`,
+          'Mode Warna': '',
+          'Ukuran Kertas': 'A4',
+          'Jumlah Lembar': totalSheets,
+          'Total Biaya (Rp)': totalCost,
+          'Metode Bayar': '',
+          'Status': ''
+        });
+
+        const wsTx = window.XLSX.utils.json_to_sheet(rows);
+        wsTx['!cols'] = [
+          { wch: 5 }, { wch: 22 }, { wch: 15 }, { wch: 30 }, { wch: 14 },
+          { wch: 14 }, { wch: 15 }, { wch: 18 }, { wch: 14 }, { wch: 12 }
+        ];
+
+        const wsKiosk = window.XLSX.utils.json_to_sheet([
+          { 'Parameter Kios': 'Lokasi Kios', 'Nilai': 'Politeknik Takumi (Kampus 1 - Dekat PT Minori)' },
+          { 'Parameter Kios': 'Status Kios Saat Ini', 'Nilai': ks.status.toUpperCase() },
+          { 'Parameter Kios': 'Sisa Kertas A4 (Lembar)', 'Nilai': ks.paperRemaining },
+          { 'Parameter Kios': 'Tinta Cyan (%)', 'Nilai': ks.ink.c },
+          { 'Parameter Kios': 'Tinta Magenta (%)', 'Nilai': ks.ink.m },
+          { 'Parameter Kios': 'Tinta Yellow (%)', 'Nilai': ks.ink.y },
+          { 'Parameter Kios': 'Tinta Black (%)', 'Nilai': ks.ink.k }
+        ]);
+        wsKiosk['!cols'] = [{ wch: 28 }, { wch: 48 }];
+
+        const wb = window.XLSX.utils.book_new();
+        window.XLSX.utils.book_append_sheet(wb, wsTx, 'Laporan Transaksi');
+        window.XLSX.utils.book_append_sheet(wb, wsKiosk, 'Status Kios');
+
+        const dateTag = new Date().toISOString().slice(0, 10);
+        window.XLSX.writeFile(wb, `SelfPrint_Laporan_${dateTag}.xlsx`);
+        showToast('File Excel (.xlsx) berhasil diunduh!');
+      }
+
+      function renderFaq() {
+        document.getElementById('faqList').innerHTML = faqItems.map((item, idx) => `
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+            <button type="button" data-faq-idx="${idx}" class="w-full px-5 py-4 text-left flex items-center justify-between gap-3 font-bold text-slate-900 text-sm sm:text-base hover:bg-slate-50 cursor-pointer">
+              <span>${item.q}</span>
+              <i data-lucide="chevron-down" class="w-4 h-4 text-slate-500 shrink-0"></i>
+            </button>
+            <div id="faq-ans-${idx}" class="hidden px-5 pb-4 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-3">
+              ${item.a}
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Global Event Delegation
+      document.addEventListener('click', (e) => {
+        const navBtn = e.target.closest('[data-nav]');
+        if (navBtn) {
+          const target = navBtn.dataset.nav;
+          if (navBtn.dataset.presetColor) setColorMode(navBtn.dataset.presetColor);
+          if (target === 'print') showPrintSubPanel('printConfigPanel');
+          navigate(target);
+          return;
+        }
+
+        const useCodeBtn = e.target.closest('[data-use-code]');
+        if (useCodeBtn) {
+          document.getElementById('redeemInput').value = useCodeBtn.dataset.useCode;
+          document.getElementById('redeemLookupBtn').click();
+          return;
+        }
+
+        const faqBtn = e.target.closest('[data-faq-idx]');
+        if (faqBtn) {
+          document.getElementById('faq-ans-' + faqBtn.dataset.faqIdx).classList.toggle('hidden');
+          return;
+        }
+
+        const confirmBtn = e.target.closest('[data-confirm-issue]');
+        if (confirmBtn) {
+          const id = confirmBtn.dataset.confirmIssue;
+          const issues = safeGet(ISSUES_KEY, []);
+          const target = issues.find(i => String(i.id) === String(id));
+          if (target) {
+            target.status = 'Terkonfirmasi';
+            safeSet(ISSUES_KEY, issues);
+            const ks = getKioskState();
+            ks.status = 'warning';
+            ks.warningMessage = `Peringatan Kios Politeknik Takumi: Terkonfirmasi kendala "${target.category}" (${target.description}). Tim kami sedang menangani.`;
+            safeSet(KIOSK_KEY, ks);
+            state.warningDismissedThisSession = false;
+            syncKioskStatusUI(false);
+            renderAdminView();
+            showToast('Kendala dikonfirmasi & pop-up peringatan aktif untuk pengguna!');
+          }
+          return;
+        }
+
+        const resolveBtn = e.target.closest('[data-resolve-issue]');
+        if (resolveBtn) {
+          const id = resolveBtn.dataset.resolveIssue;
+          const issues = safeGet(ISSUES_KEY, []);
+          const target = issues.find(i => String(i.id) === String(id));
+          if (target) {
+            target.status = 'Selesai';
+            safeSet(ISSUES_KEY, issues);
+            const ks = getKioskState();
+            ks.status = 'online';
+            ks.warningMessage = '';
+            safeSet(KIOSK_KEY, ks);
+            syncKioskStatusUI(false);
+            renderAdminView();
+            showToast('Kendala ditandai selesai & kios kembali Online.');
+          }
+        }
+      });
+
+      document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+        document.getElementById('mobileMenu').classList.toggle('hidden');
+      });
+
+      document.getElementById('closeWarningModalBtn').addEventListener('click', () => {
+        state.warningDismissedThisSession = true;
+        document.getElementById('kioskWarningModal').classList.add('hidden');
+      });
+      document.getElementById('ackWarningModalBtn').addEventListener('click', () => {
+        state.warningDismissedThisSession = true;
+        document.getElementById('kioskWarningModal').classList.add('hidden');
+      });
+
+      // Home flow tabs
+      document.getElementById('tabFlowHome').addEventListener('click', () => {
+        document.getElementById('flowHomeSteps').classList.remove('hidden');
+        document.getElementById('flowKioskSteps').classList.add('hidden');
+        document.getElementById('tabFlowHome').className = 'px-4 py-2 rounded-xl text-sm font-bold bg-brand-blue text-white shadow-sm transition cursor-pointer';
+        document.getElementById('tabFlowKiosk').className = 'px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+      });
+      document.getElementById('tabFlowKiosk').addEventListener('click', () => {
+        document.getElementById('flowKioskSteps').classList.remove('hidden');
+        document.getElementById('flowHomeSteps').classList.add('hidden');
+        document.getElementById('tabFlowKiosk').className = 'px-4 py-2 rounded-xl text-sm font-bold bg-brand-blue text-white shadow-sm transition cursor-pointer';
+        document.getElementById('tabFlowHome').className = 'px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer';
+      });
+
+      // Print Configurator
+      document.getElementById('modeRemoteBtn').addEventListener('click', () => setMode('dari_rumah'));
+      document.getElementById('modeKioskBtn').addEventListener('click', () => setMode('di_kios'));
+      document.getElementById('optBwBtn').addEventListener('click', () => setColorMode('bw'));
+      document.getElementById('optColorBtn').addEventListener('click', () => setColorMode('color'));
+
+      document.getElementById('fileInput').addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) handleFileUpload(e.target.files[0]);
+      });
+
+      const dropZone = document.getElementById('dropZone');
+      dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('border-brand-blue'); });
+      dropZone.addEventListener('dragleave', () => dropZone.classList.remove('border-brand-blue'));
+      dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('border-brand-blue');
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) handleFileUpload(e.dataTransfer.files[0]);
+      });
+
+      document.getElementById('loadSampleBtn').addEventListener('click', () => {
+        document.getElementById('fileErrorBox').classList.add('hidden');
+        state.file = {
+          name: 'Laporan_Tugas_Takumi.pdf',
+          ext: 'pdf',
+          typeCategory: 'sample',
+          sizeLabel: '420 KB',
+          totalPages: 5,
+          objectUrl: null
+        };
+        renderFilePreview();
+        showToast('Dokumen contoh 5 halaman dimuat.');
+      });
+
+      document.getElementById('totalPagesInput').addEventListener('input', (e) => {
+        if (!state.file) return;
+        state.file.totalPages = Math.max(1, parseInt(e.target.value, 10) || 1);
+        updateCalculations();
+      });
+
+      document.getElementById('pageModeSelect').addEventListener('change', (e) => {
+        state.pageMode = e.target.value;
+        document.getElementById('rangePageInputs').classList.toggle('hidden', state.pageMode !== 'range');
+        document.getElementById('customPageInputWrap').classList.toggle('hidden', state.pageMode !== 'custom');
+        updateCalculations();
+      });
+
+      document.getElementById('rangeFromInput').addEventListener('input', (e) => { state.rangeFrom = e.target.value; updateCalculations(); });
+      document.getElementById('rangeToInput').addEventListener('input', (e) => { state.rangeTo = e.target.value; updateCalculations(); });
+      document.getElementById('customPageInput').addEventListener('input', (e) => { state.customPagesText = e.target.value; updateCalculations(); });
+
+      document.getElementById('copiesMinusBtn').addEventListener('click', () => {
+        state.copies = Math.max(1, state.copies - 1);
+        document.getElementById('copiesInput').value = state.copies;
+        updateCalculations();
+      });
+      document.getElementById('copiesPlusBtn').addEventListener('click', () => {
+        state.copies = Math.min(50, state.copies + 1);
+        document.getElementById('copiesInput').value = state.copies;
+        updateCalculations();
+      });
+      document.getElementById('copiesInput').addEventListener('input', (e) => {
+        state.copies = Math.max(1, Math.min(50, parseInt(e.target.value, 10) || 1));
+        updateCalculations();
+      });
+      document.getElementById('orientationSelect').addEventListener('change', (e) => { state.orientation = e.target.value; });
+
+      document.getElementById('resetPrintBtn').addEventListener('click', () => {
+        state.file = null;
+        document.getElementById('fileInput').value = '';
+        document.getElementById('filePreviewBox').classList.add('hidden');
+        document.getElementById('fileErrorBox').classList.add('hidden');
+        state.copies = 1;
+        document.getElementById('copiesInput').value = 1;
+        state.pageMode = 'all';
+        document.getElementById('pageModeSelect').value = 'all';
+        document.getElementById('rangePageInputs').classList.add('hidden');
+        document.getElementById('customPageInputWrap').classList.add('hidden');
+        showPrintSubPanel('printConfigPanel');
+        updateCalculations();
+      });
+
+      document.getElementById('proceedOrderBtn').addEventListener('click', () => {
+        if (!state.file) {
+          showToast('Upload dokumen dulu atau klik "Coba Dokumen Contoh".');
+          return;
+        }
+        const pages = getSelectedPages();
+        if (pages.length === 0) {
+          showToast('Pilih minimal 1 halaman yang valid untuk dicetak.');
+          return;
+        }
+        const order = buildOrderObject();
+        state.activeOrder = order;
+
+        if (state.mode === 'dari_rumah') {
+          const list = safeGet(BOOKING_KEY, []);
+          list.unshift(order);
+          safeSet(BOOKING_KEY, list.slice(0, 15));
+
+          document.getElementById('generatedCodeText').textContent = order.code;
+          document.getElementById('remoteOrderSummary').innerHTML = `
+            <div class="flex justify-between"><span>Dokumen:</span><strong>${order.fileName}</strong></div>
+            <div class="flex justify-between"><span>Pengaturan:</span><strong>${order.colorLabel} • A4 • ${order.totalSheets} lembar</strong></div>
+            <div class="flex justify-between"><span>Tagihan saat di kios:</span><strong class="text-brand-blue">${formatRp(order.totalCost)}</strong></div>
+          `;
+          showPrintSubPanel('remoteSuccessPanel');
+        } else {
+          openPaymentScreen(order);
+        }
+      });
+
+      document.getElementById('copyCodeBtn').addEventListener('click', () => {
+        const code = document.getElementById('generatedCodeText').textContent.trim();
+        copyTextReliably(code);
+        const lbl = document.getElementById('copyCodeLabel');
+        lbl.textContent = 'Tersalin! ✓';
+        showToast('Kode ' + code + ' berhasil disalin!');
+        setTimeout(() => { lbl.textContent = 'Salin Kode'; }, 2200);
+      });
+
+      document.getElementById('simulateAtKioskBtn').addEventListener('click', () => {
+        if (state.activeOrder) openPaymentScreen(state.activeOrder);
+      });
+      document.getElementById('backFromRemoteBtn').addEventListener('click', () => showPrintSubPanel('printConfigPanel'));
+      document.getElementById('cancelPaymentBtn').addEventListener('click', () => showPrintSubPanel('printConfigPanel'));
+      document.getElementById('continuePrintBtn').addEventListener('click', () => startPrintingSimulation());
+      document.getElementById('printAnotherBtn').addEventListener('click', () => document.getElementById('resetPrintBtn').click());
+
+      // Redeem Kode Unik
+      let foundRedeemOrder = null;
+      document.getElementById('redeemLookupBtn').addEventListener('click', () => {
+        const code = document.getElementById('redeemInput').value.trim().toUpperCase();
+        const err = document.getElementById('redeemErrorBox');
+        const res = document.getElementById('redeemResultBox');
+        err.classList.add('hidden');
+        res.classList.add('hidden');
+
+        if (!code) {
+          err.textContent = 'Masukkan Kode Unik terlebih dahulu (contoh: SP-4829).';
+          err.classList.remove('hidden');
+          return;
+        }
+        const list = safeGet(BOOKING_KEY, []);
+        const match = list.find(i => i.code.toUpperCase() === code);
+        if (!match) {
+          err.textContent = `Kode "${code}" tidak ditemukan di perangkat ini. Pastikan Anda sudah membuat Kode Unik di menu Mulai Cetak.`;
+          err.classList.remove('hidden');
+          return;
+        }
+        foundRedeemOrder = match;
+        document.getElementById('redeemFoundCode').textContent = match.code;
+        document.getElementById('redeemFoundDetails').innerHTML = `
+          <div><strong>Dokumen:</strong> ${match.fileName}</div>
+          <div><strong>Pengaturan:</strong> ${match.colorLabel} • Kertas ${match.paper} • ${match.totalSheets} lembar</div>
+          <div><strong>Total Bayar QRIS:</strong> <span class="text-brand-blue font-extrabold">${formatRp(match.totalCost)}</span></div>
+        `;
+        res.classList.remove('hidden');
+      });
+      document.getElementById('redeemPayNowBtn').addEventListener('click', () => {
+        if (foundRedeemOrder) openPaymentScreen(foundRedeemOrder);
+      });
+
+      // User Issue Report Form
+      document.getElementById('issueReportForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const desc = document.getElementById('issueDescInput').value.trim();
+        if (!desc) return;
+        const issues = safeGet(ISSUES_KEY, []);
+        issues.unshift({
+          id: Date.now(),
+          kiosk: document.getElementById('issueKioskSelect').value,
+          category: document.getElementById('issueCategorySelect').value,
+          reporter: document.getElementById('issueReporterInput').value.trim() || 'Pengguna',
+          txCode: document.getElementById('issueTxCodeInput').value.trim().toUpperCase(),
+          description: desc,
+          status: 'Menunggu Verifikasi Admin',
+          createdAt: new Date().toLocaleString('id-ID')
+        });
+        safeSet(ISSUES_KEY, issues.slice(0, 30));
+        document.getElementById('issueReportForm').reset();
+        renderUserIssues();
+        showToast('Laporan kendala berhasil dikirim ke Admin!');
+      });
+
+      // Admin PIN & Controls
+      document.getElementById('adminPinForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const pin = document.getElementById('adminPinInput').value.trim();
+        const err = document.getElementById('adminPinError');
+        if (pin === ADMIN_PIN) {
+          err.classList.add('hidden');
+          state.adminUnlocked = true;
+          document.getElementById('adminPinInput').value = '';
+          renderAdminView();
+        } else {
+          err.classList.remove('hidden');
+        }
+      });
+
+      document.getElementById('adminLogoutBtn').addEventListener('click', () => {
+        state.adminUnlocked = false;
+        renderAdminView();
+      });
+
+      document.getElementById('refillPaperBtn').addEventListener('click', () => {
+        const ks = getKioskState();
+        ks.paperRemaining = MAX_PAPER;
+        safeSet(KIOSK_KEY, ks);
+        syncKioskStatusUI(false);
+        renderAdminView();
+        showToast('Stok kertas A4 diisi penuh (500 lembar).');
+      });
+
+      document.getElementById('refillInkBtn').addEventListener('click', () => {
+        const ks = getKioskState();
+        ks.ink = { c: 100, m: 100, y: 100, k: 100 };
+        safeSet(KIOSK_KEY, ks);
+        renderAdminView();
+        showToast('Level tinta CMYK di-reset ke 100%.');
+      });
+
+      document.getElementById('saveKioskStatusBtn').addEventListener('click', () => {
+        const ks = getKioskState();
+        ks.status = document.getElementById('adminKioskStatusSelect').value;
+        ks.warningMessage = document.getElementById('adminWarningMsgInput').value.trim();
+        safeSet(KIOSK_KEY, ks);
+        state.warningDismissedThisSession = false;
+        syncKioskStatusUI(false);
+        showToast('Status kios diperbarui!');
+      });
+
+      document.getElementById('adminTxPeriodSelect').addEventListener('change', renderAdminView);
+      document.getElementById('exportExcelBtn').addEventListener('click', exportTransactionsToExcel);
+
+      // Init
+      renderFaq();
+      updateCalculations();
+      syncKioskStatusUI(true);
+      if (window.lucide) window.lucide.createIcons();
+    })();
+  </script>
+</body>
+</html>
